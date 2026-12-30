@@ -162,14 +162,6 @@ class ICIDataSource:
         end_date: Optional[str] = None,
     ) -> List[int]:
         """Convert start_date and end_date uniformly into inclusive workbook years."""
-        min_yr, max_yr = self._resolve_valid_year_bounds(
-            start_date=start_date, end_date=end_date
-        )
-        return list(range(min_yr, max_yr + 1))
-
-    def _resolve_valid_year_bounds(
-        self, start_date: Optional[str] = None, end_date: Optional[str] = None
-    ) -> Tuple[int, int]:
         if start_date:
             parsed_start = pd.to_datetime(start_date, errors="coerce")
             min_yr = int(parsed_start.year) if pd.notna(parsed_start) else self.config.ici_default_min_valid_year
@@ -184,7 +176,70 @@ class ICIDataSource:
 
         if min_yr > max_yr:
             min_yr = max_yr
-        return min_yr, max_yr
+        return list(range(min_yr, max_yr + 1))
+
+    @staticmethod
+    def _filter_date_range(
+        df: pd.DataFrame,
+        start_date: Optional[str] = None,
+        end_date: Optional[str] = None,
+    ) -> pd.DataFrame:
+        if df is None or df.empty:
+            return df
+        out = df
+        if start_date:
+            start_ts = pd.to_datetime(start_date, errors="coerce")
+            if pd.notna(start_ts):
+                out = out[out.index >= pd.Timestamp(start_ts).tz_localize(None).normalize()]
+        if end_date:
+            end_ts = pd.to_datetime(end_date, errors="coerce")
+            if pd.notna(end_ts):
+                out = out[out.index <= pd.Timestamp(end_ts).tz_localize(None).normalize()]
+        return out
+
+    @staticmethod
+    def _merge_prefer_more_complete(
+        frames: List[pd.DataFrame],
+        control_suffixes: Tuple[str, ...] = ("_is_weekly", "_freq_weeks"),
+    ) -> pd.DataFrame:
+        """
+        Concatenate DataFrames chronologically, resolving overlapping dates by keeping
+        the row version with more available (finite, non-null) data field values.
+        Later frames win ties so newer revisions replace equally complete rows.
+        """
+        non_empty = [f for f in frames if f is not None and not f.empty]
+        if not non_empty:
+            return pd.DataFrame()
+
+        combined = pd.concat(non_empty, axis=0, sort=False).sort_index(kind="mergesort")
+        combined.index = pd.to_datetime(combined.index, errors="coerce").tz_localize(None).normalize()
+        combined = combined[combined.index.notna()]
+        if combined.empty or not combined.index.duplicated().any():
+            return combined
+
+        data_cols = [c for c in combined.columns if not str(c).endswith(control_suffixes)]
+        if not data_cols:
+            data_cols = list(combined.columns)
+        numeric_data = (
+            combined[data_cols]
+            .apply(pd.to_numeric, errors="coerce")
+            .replace([np.inf, -np.inf], np.nan)
+        )
+        completeness = numeric_data.notna().sum(axis=1)
+
+        order = pd.DataFrame(
+            {
+                "_date": combined.index,
+                "_count": completeness.to_numpy(),
+                "_pos": np.arange(len(combined)),
+            }
+        )
+        winners = (
+            order.sort_values(["_date", "_count", "_pos"], kind="mergesort")
+            .drop_duplicates(subset=["_date"], keep="last")["_pos"]
+            .to_numpy()
+        )
+        return combined.iloc[winners].sort_index(kind="mergesort")
 
     @staticmethod
     def truncate_to_earliest_valid_record(
@@ -212,29 +267,70 @@ class ICIDataSource:
         earliest_valid = clean.index[valid_mask].min()
         return clean.loc[earliest_valid:]
 
-    def _parse_ici_cell_date(
-        self,
+    @staticmethod
+    def _parse_sheet_date_unbounded(
         val: object,
         datemode: Optional[int] = None,
         cell_type: Optional[int] = None,
-        year_bounds: Optional[Tuple[int, int]] = None,
     ) -> pd.Timestamp:
-        min_yr, max_yr = year_bounds or self._resolve_valid_year_bounds()
+        """Parse a cell as a calendar date purely from cell content (no pull-window filter)."""
         if xlrd is not None and cell_type == xlrd.XL_CELL_DATE and datemode is not None:
             try:
-                parsed_xl = pd.Timestamp(xlrd.xldate_as_datetime(float(val), datemode)).normalize()
-                if parsed_xl.year < min_yr or parsed_xl.year > max_yr:
-                    return pd.NaT
-                return parsed_xl
+                return pd.Timestamp(xlrd.xldate_as_datetime(float(val), datemode)).normalize()
             except Exception:
                 return pd.NaT
         s = str(val).strip()
         if not s or re.fullmatch(r"-?\d+(?:\.\d+)?", s):
             return pd.NaT
         parsed = pd.to_datetime(s, errors="coerce")
-        if pd.isna(parsed) or parsed.year < min_yr or parsed.year > max_yr:
+        if pd.isna(parsed):
             return pd.NaT
         return pd.Timestamp(parsed).tz_localize(None).normalize()
+
+    @classmethod
+    def _detect_ici_header_and_data_start(
+        cls,
+        sh: "xlrd.sheet.Sheet",
+        datemode: Optional[int] = None,
+    ) -> Tuple[Optional[int], Optional[int], List[int]]:
+        """
+        Detect (header_start, first_data, header_rows) purely from sheet structure.
+
+        Header detection is standalone and never depends on start_date, end_date,
+        or any data-pull settings.
+        """
+        if sh.nrows < 3 or sh.ncols < 2:
+            return None, None, []
+
+        header_start = None
+        for r in range(min(30, sh.nrows)):
+            if str(sh.cell_value(r, 0)).strip().lower() == "date":
+                header_start = r
+                break
+        if header_start is None:
+            return None, None, []
+
+        first_data = None
+        for r in range(header_start + 1, sh.nrows):
+            if pd.isna(
+                cls._parse_sheet_date_unbounded(
+                    sh.cell_value(r, 0), datemode=datemode, cell_type=sh.cell_type(r, 0)
+                )
+            ):
+                continue
+            if any(pd.notna(cls._clean_num(sh.cell_value(r, c))) for c in range(1, sh.ncols)):
+                first_data = r
+                break
+        if first_data is None:
+            return header_start, None, []
+
+        header_end = first_data - 1
+        while header_end > header_start and all(
+            str(sh.cell_value(header_end, c)).strip() == "" for c in range(1, sh.ncols)
+        ):
+            header_end -= 1
+
+        return header_start, first_data, list(range(header_start, header_end + 1))
 
     @staticmethod
     def _format_ici_col_name(dataset_key: str, raw_tokens: List[str]) -> Optional[str]:
@@ -268,41 +364,13 @@ class ICIDataSource:
         wb: "xlrd.Book",
         sh: "xlrd.sheet.Sheet",
         dataset_key: str,
-        year_bounds: Tuple[int, int],
     ) -> Optional[pd.DataFrame]:
-        if sh.nrows < 3 or sh.ncols < 2:
+        header_start, first_data, header_rows = self._detect_ici_header_and_data_start(
+            sh, datemode=wb.datemode
+        )
+        if header_start is None or first_data is None or not header_rows:
             return None
 
-        header_start = None
-        for r in range(min(30, sh.nrows)):
-            if str(sh.cell_value(r, 0)).strip().lower() == "date":
-                header_start = r
-                break
-        if header_start is None:
-            return None
-
-        first_data = None
-        for r in range(header_start + 1, sh.nrows):
-            if pd.notna(
-                self._parse_ici_cell_date(
-                    sh.cell_value(r, 0),
-                    wb.datemode,
-                    sh.cell_type(r, 0),
-                    year_bounds=year_bounds,
-                )
-            ):
-                first_data = r
-                break
-        if first_data is None:
-            return None
-
-        header_end = first_data - 1
-        while header_end > header_start and all(
-            str(sh.cell_value(header_end, c)).strip() == "" for c in range(sh.ncols)
-        ):
-            header_end -= 1
-
-        header_rows = list(range(header_start, header_end + 1))
         grid: Dict[Tuple[int, int], str] = {}
         for r in header_rows:
             for c in range(sh.ncols):
@@ -323,8 +391,8 @@ class ICIDataSource:
 
         for r in range(header_start + 1, sh.nrows):
             raw_c0 = sh.cell_value(r, 0)
-            dt_val = self._parse_ici_cell_date(
-                raw_c0, wb.datemode, sh.cell_type(r, 0), year_bounds=year_bounds
+            dt_val = self._parse_sheet_date_unbounded(
+                raw_c0, datemode=wb.datemode, cell_type=sh.cell_type(r, 0)
             )
             if pd.isna(dt_val):
                 label = str(raw_c0).strip().lower()
@@ -378,18 +446,17 @@ class ICIDataSource:
         start_date: Optional[str] = None,
         end_date: Optional[str] = None,
     ) -> Optional[pd.DataFrame]:
-        year_bounds = self._resolve_valid_year_bounds(start_date=start_date, end_date=end_date)
         if xlrd is not None:
             try:
                 wb = xlrd.open_workbook(file_contents=blob, formatting_info=True)
                 sheet_frames: List[pd.DataFrame] = []
                 for sh in wb.sheets():
-                    parsed = self._parse_ici_xls_sheet(wb, sh, dataset_key, year_bounds=year_bounds)
+                    parsed = self._parse_ici_xls_sheet(wb, sh, dataset_key)
                     if parsed is not None and not parsed.empty:
                         sheet_frames.append(parsed)
                 if sheet_frames:
-                    merged = pd.concat(sheet_frames, axis=0).sort_index(kind="mergesort")
-                    return merged[~merged.index.duplicated(keep="last")]
+                    merged = self._merge_prefer_more_complete(sheet_frames)
+                    return self._filter_date_range(merged, start_date=start_date, end_date=end_date)
             except Exception:
                 pass
 
@@ -405,16 +472,14 @@ class ICIDataSource:
             if df_flat is not None and not df_flat.empty:
                 raw_frames.append(df_flat)
 
-        min_yr, max_yr = year_bounds
         parsed_frames: List[pd.DataFrame] = []
         for raw_df in raw_frames:
             date_col = raw_df.columns[0]
             df = raw_df.copy()
             df["date"] = pd.to_datetime(df[date_col], errors="coerce")
             df = df.dropna(subset=["date"])
-            df = df[(df["date"].dt.year >= min_yr) & (df["date"].dt.year <= max_yr)]
             df = df.set_index("date").sort_index()
-            df.index = pd.to_datetime(df.index).tz_localize(None)
+            df.index = pd.to_datetime(df.index).tz_localize(None).normalize()
             numeric_cols: Dict[str, pd.Series] = {}
             for col in df.columns:
                 if col == date_col:
@@ -429,8 +494,8 @@ class ICIDataSource:
 
         if not parsed_frames:
             return None
-        merged = pd.concat(parsed_frames, axis=0).sort_index(kind="mergesort")
-        return merged[~merged.index.duplicated(keep="last")]
+        merged = self._merge_prefer_more_complete(parsed_frames)
+        return self._filter_date_range(merged, start_date=start_date, end_date=end_date)
 
     def _find_local_fallbacks(self, dataset_key: str, years: List[int]) -> List[Path]:
         archive_dir = Path(self.config.ici_archive_dir)
@@ -492,7 +557,9 @@ class ICIDataSource:
                 filtered_years = [yr for yr in ds_years if yr >= int(ex_max.year)]
                 if filtered_years:
                     ds_years = filtered_years
-                parse_start = (ex_max + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+                # During updates, keep overlapping workbook rows so completeness checks
+                # can pick the version with more available field values.
+                parse_start = None
 
             probe_years = list(reversed(ds_years)) if auto_discover_earliest else ds_years
             collected: List[Tuple[int, pd.DataFrame]] = []
@@ -538,15 +605,13 @@ class ICIDataSource:
                         parts.append(parsed)
 
             if parts:
-                fetched_df = pd.concat(parts, axis=0).sort_index(kind="mergesort")
-                fetched_df = fetched_df[~fetched_df.index.duplicated(keep="last")]
+                fetched_df = self._merge_prefer_more_complete(parts)
                 fetched_df = self.truncate_to_earliest_valid_record(fetched_df)
             else:
                 fetched_df = pd.DataFrame()
 
             if not existing_df.empty and not fetched_df.empty:
-                merged = pd.concat([existing_df, fetched_df], axis=0).sort_index(kind="mergesort")
-                merged = merged[~merged.index.duplicated(keep="last")]
+                merged = self._merge_prefer_more_complete([existing_df, fetched_df])
                 merged = self.truncate_to_earliest_valid_record(merged)
             elif not fetched_df.empty:
                 merged = fetched_df
