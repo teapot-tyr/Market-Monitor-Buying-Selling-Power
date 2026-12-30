@@ -1,0 +1,12 @@
+{
+  "series_search_url": "https://marketdata.theocc.com/series-search",
+  "symbol_type": "U",
+  "request_timeout": 25,
+  "max_retries": 3,
+  "retry_backoff_cap_sec": 5.0,
+  "max_workers": 5,
+  "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+  "market_tz": "America/New_York",
+  "raw_output_dir": "inputs/data",
+  "raw_filename_template": "occ_series_oi_{snapshot_date}.csv.gz"
+}

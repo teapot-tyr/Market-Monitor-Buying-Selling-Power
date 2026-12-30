@@ -1,0 +1,29 @@
+{
+  "ici_datasets": {
+    "ici_mf_flows": [
+      "https://www.ici.org/flows_data_{year}.xls",
+      "{archive_dir}/flows_data_{year}.xls"
+    ],
+    "ici_etf_flows": [
+      "https://www.ici.org/etf_flows_data_{year}.xls",
+      "{archive_dir}/etf_flows_data_{year}.xls"
+    ],
+    "ici_mm_summary": [
+      "https://www.ici.org/mm_summary_data_{year}.xls",
+      "{archive_dir}/mm_summary_data_{year}.xls"
+    ]
+  },
+  "ici_default_min_valid_year": 1990,
+  "consecutive_misses_limit": 2,
+  "ici_use_local_fallback": true,
+  "ici_archive_dir": "inputs/data",
+  "ici_archive_years": [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+  "ici_weekly_fallback_filename": "weekly.csv",
+  "ici_weekly_gap_threshold_days": 20,
+  "ici_raw_output_dir": "inputs/data",
+  "ici_raw_filename_template": "{dataset}_raw.csv",
+  "http_timeout": 20,
+  "http_retries": 2,
+  "http_backoff_sec": 0.8,
+  "user_agent": "Mozilla/5.0 (compatible; RetailFlowMonitor/1.0)"
+}

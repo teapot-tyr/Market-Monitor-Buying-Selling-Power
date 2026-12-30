@@ -1,0 +1,14 @@
+{
+  "download_batch_size": 60,
+  "period_daily": "60d",
+  "period_intraday": "60d",
+  "market_tz": "America/New_York",
+  "request_timeout": 20,
+  "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+  "raw_output_dir": "inputs/data",
+  "ohlcv_filename_template": "yfinance_ohlcv_{ticker}_{interval}.csv",
+  "price_volume_filename_template": "yfinance_pv_{ticker}.csv",
+  "index_filename_template": "yfinance_index_{ticker}.csv",
+  "shares_filename_template": "yfinance_shares_{ticker}.csv",
+  "include_shares_history": false
+}

@@ -1,0 +1,117 @@
+name: Daily Market Pipeline
+
+on:
+  schedule:
+    # GitHub Actions schedules run in UTC; trigger at both 00:30 and 01:30 UTC
+    # and gate on 8 PM America/New_York so DST transitions stay aligned.
+    - cron: "30 0 * * *"
+    - cron: "30 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check Eastern Time window (8:00-8:59 PM ET)
+        id: check_time
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            et_hour="$(TZ=America/New_York date +%H)"
+            echo "Current America/New_York hour: ${et_hour}"
+            if [ "${et_hour}" != "20" ]; then
+              echo "should_run=false" >> "${GITHUB_OUTPUT}"
+              exit 0
+            fi
+          fi
+          echo "should_run=true" >> "${GITHUB_OUTPUT}"
+
+      - name: Checkout repository
+        if: steps.check_time.outputs.should_run == 'true'
+        uses: actions/checkout@v4
+
+      - name: Restore previous outputs and caches from data branch
+        if: steps.check_time.outputs.should_run == 'true'
+        run: |
+          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+            git fetch origin data --depth=1
+            git archive origin/data | tar -x
+            echo "Restored outputs/ and inputs/data/ from origin/data."
+          else
+            echo "No origin/data branch found yet; running fresh load."
+          fi
+
+      - name: Set up Python 3.13
+        if: steps.check_time.outputs.should_run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Cache HuggingFace models
+        if: steps.check_time.outputs.should_run == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-models-${{ hashFiles('pipeline_config.json') }}
+          restore-keys: |
+            hf-models-
+
+      - name: Install Python dependencies and Playwright Chromium
+        if: steps.check_time.outputs.should_run == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          playwright install chromium --with-deps
+
+      - name: Run main.py across all configured modules
+        if: steps.check_time.outputs.should_run == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          SEC_CONTACT_EMAIL: ${{ secrets.SEC_CONTACT_EMAIL }}
+        run: python -u main.py --config pipeline_config.json
+
+      - name: Upload outputs artifact
+        if: steps.check_time.outputs.should_run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-outputs-${{ github.run_id }}
+          path: outputs/
+          retention-days: 30
+
+      - name: Persist outputs and caches to data branch
+        if: steps.check_time.outputs.should_run == 'true'
+        run: |
+          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+            git fetch origin data --depth=1
+            git worktree add /tmp/data-branch origin/data
+            cd /tmp/data-branch
+            git checkout -B data origin/data
+          else
+            git worktree add --orphan -b data /tmp/data-branch
+            cd /tmp/data-branch
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+
+          mkdir -p outputs inputs/data
+          if [ -d "${GITHUB_WORKSPACE}/outputs" ]; then
+            cp -a "${GITHUB_WORKSPACE}/outputs/." outputs/
+          fi
+          if [ -d "${GITHUB_WORKSPACE}/inputs/data" ]; then
+            cp -a "${GITHUB_WORKSPACE}/inputs/data/." inputs/data/
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A outputs/ inputs/data/
+          if ! git diff --cached --quiet; then
+            git commit -m "Update pipeline outputs ($(TZ=America/New_York date +%Y-%m-%d))"
+            git push origin data
+          else
+            echo "No changes to outputs/ or inputs/data/."
+          fi

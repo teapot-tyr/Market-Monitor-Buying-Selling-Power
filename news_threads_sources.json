@@ -1,0 +1,842 @@
+{
+  "urls": [],
+  "news": [
+    {
+      "name": "marketwatch",
+      "short_name": "mw",
+      "kind": "news",
+      "fetch_mode": "rss",
+      "enabled": true,
+      "weight": 1.0,
+      "urls": [],
+      "keywords": [],
+      "search_url_templates": [],
+      "follow_links": false,
+      "link_url_pattern": null,
+      "max_links": 30,
+      "headlines_only": false,
+      "notes": "Combined MarketWatch RSS topstories and HTML latest-news channels; cross-channel duplicates are excluded.",
+      "channels": [
+        {
+          "name": "topstories_rss",
+          "fetch_mode": "rss",
+          "enabled": true,
+          "urls": [
+            "https://feeds.marketwatch.com/marketwatch/topstories"
+          ],
+          "max_links": 25
+        },
+        {
+          "name": "latest_html",
+          "fetch_mode": "html",
+          "enabled": true,
+          "urls": [
+            "https://www.marketwatch.com/latest-news"
+          ],
+          "css_selector": "main",
+          "css_schema": {
+            "name": "MarketWatchLatest",
+            "baseSelector": "div.article__content",
+            "fields": [
+              {
+                "name": "title",
+                "selector": "h3.article__headline",
+                "type": "text"
+              },
+              {
+                "name": "url",
+                "selector": "h3.article__headline a.link",
+                "type": "attribute",
+                "attribute": "href"
+              },
+              {
+                "name": "published_at",
+                "selector": "span.article__timestamp",
+                "type": "text"
+              },
+              {
+                "name": "author",
+                "selector": "span.article__author",
+                "type": "text"
+              }
+            ]
+          },
+          "max_links": 30
+        }
+      ]
+    },
+    {
+      "name": "nasdaq_news_insights",
+      "short_name": "nasdaq",
+      "kind": "news",
+      "fetch_mode": "html",
+      "enabled": true,
+      "weight": 1.0,
+      "urls": [
+        "https://www.nasdaq.com/news-and-insights"
+      ],
+      "keywords": [],
+      "search_url_templates": [],
+      "css_selector": null,
+      "css_schema": {
+        "name": "NasdaqNewsInsights",
+        "baseSelector": "div.nsdq-mercury-card-block, nsdq-mercury-card",
+        "fields": [
+          {
+            "name": "title",
+            "selector": "h3",
+            "type": "text"
+          },
+          {
+            "name": "url",
+            "selector": "a",
+            "type": "attribute",
+            "attribute": "href"
+          }
+        ]
+      },
+      "follow_links": false,
+      "link_url_pattern": null,
+      "max_links": 25,
+      "headlines_only": false
+    },
+    {
+      "name": "seekingalpha_market_news",
+      "short_name": "sa_news",
+      "kind": "news",
+      "fetch_mode": "html",
+      "enabled": true,
+      "weight": 1.0,
+      "urls": [
+        "https://seekingalpha.com/market-news"
+      ],
+      "keywords": [],
+      "search_url_templates": [],
+      "css_selector": null,
+      "css_schema": {
+        "name": "SeekingAlphaMarketNews",
+        "baseSelector": "article",
+        "fields": [
+          {
+            "name": "title",
+            "selector": "h3 a",
+            "type": "text"
+          },
+          {
+            "name": "url",
+            "selector": "h3 a",
+            "type": "attribute",
+            "attribute": "href"
+          },
+          {
+            "name": "published_at",
+            "selector": "time",
+            "type": "attribute",
+            "attribute": "datetime"
+          }
+        ]
+      },
+      "follow_links": false,
+      "link_url_pattern": null,
+      "max_links": 25,
+      "headlines_only": false
+    },
+    {
+      "name": "benzinga",
+      "short_name": "bz",
+      "kind": "news",
+      "fetch_mode": "html",
+      "enabled": true,
+      "weight": 1.0,
+      "urls": [],
+      "keywords": [],
+      "search_url_templates": [],
+      "follow_links": false,
+      "link_url_pattern": null,
+      "max_links": 25,
+      "headlines_only": false,
+      "notes": "Combined Benzinga channels; benzinga_rss stays disabled until upstream TLS EOF is resolved.",
+      "channels": [
+        {
+          "name": "benzinga_rss",
+          "fetch_mode": "rss",
+          "enabled": false,
+          "urls": [
+            "https://feeds.benzinga.com/benzinga"
+          ],
+          "max_links": 25,
+          "notes": "Upstream TLS handshake fails (SSLEOFError)."
+        },
+        {
+          "name": "benzinga_markets",
+          "fetch_mode": "html",
+          "enabled": true,
+          "urls": [
+            "https://www.benzinga.com/markets"
+          ],
+          "css_selector": null,
+          "css_schema": {
+            "name": "BenzingaMarkets",
+            "baseSelector": "div.flex.flex-col.w-full.gap-1",
+            "fields": [
+              {
+                "name": "title",
+                "selector": "a[href*='/26/'], a[href*='/25/'], a[href*='/202']",
+                "type": "text"
+              },
+              {
+                "name": "url",
+                "selector": "a[href*='/26/'], a[href*='/25/'], a[href*='/202']",
+                "type": "attribute",
+                "attribute": "href"
+              }
+            ]
+          },
+          "max_links": 10
+        }
+      ]
+    },
+    {
+      "name": "investing_stock_market_news",
+      "short_name": "inv_news",
+      "kind": "news",
+      "fetch_mode": "html",
+      "enabled": false,
+      "weight": 1.0,
+      "urls": [
+        "https://www.investing.com/news/stock-market-news"
+      ],
+      "keywords": [],
+      "search_url_templates": [],
+      "css_selector": "main",
+      "css_schema": null,
+      "follow_links": false,
+      "link_url_pattern": null,
+      "max_links": 10,
+      "headlines_only": false
+    },
+    {
+      "name": "federalreserve_press_rss",
+      "short_name": "fed_rss",
+      "kind": "news",
+      "fetch_mode": "rss",
+      "enabled": true,
+      "weight": 1.5,
+      "urls": [
+        "https://www.federalreserve.gov/feeds/press_all.xml"
+      ],
+      "keywords": [],
+      "search_url_templates": [],
+      "css_selector": null,
+      "css_schema": null,
+      "follow_links": false,
+      "link_url_pattern": null,
+      "max_links": 25,
+      "headlines_only": false
+    },
+    {
+      "name": "bloomberg_public_headlines",
+      "short_name": "bbg_hl",
+      "kind": "news",
+      "fetch_mode": "html",
+      "enabled": true,
+      "weight": 1.25,
+      "urls": [
+        "https://www.bloomberg.com/markets",
+        "https://www.bloomberg.com/technology"
+      ],
+      "keywords": [],
+      "search_url_templates": [],
+      "css_selector": "main",
+      "css_schema": {
+        "name": "BloombergPublicHeadlines",
+        "baseSelector": "a[data-component='story-link'], [class*='StoryBlock']",
+        "fields": [
+          {
+            "name": "title",
+            "selector": "[data-testid='headline'], [data-component='headline'], h1, h2, h3",
+            "type": "text"
+          },
+          {
+            "name": "url",
+            "selector": "",
+            "type": "attribute",
+            "attribute": "href"
+          },
+          {
+            "name": "published_at",
+            "selector": "time",
+            "type": "attribute",
+            "attribute": "datetime"
+          },
+          {
+            "name": "section_tag",
+            "selector": "[data-component='optional-eyebrow'], [data-testid='eyebrow'], [class*='eyebrow']",
+            "type": "text"
+          }
+        ]
+      },
+      "follow_links": false,
+      "link_url_pattern": null,
+      "max_links": 20,
+      "headlines_only": true,
+      "notes": "Public headlines, timestamps, and section tags only."
+    },
+    {
+      "name": "cnbc",
+      "short_name": "cnbc",
+      "kind": "news",
+      "fetch_mode": "rss",
+      "enabled": true,
+      "weight": 1.2,
+      "urls": [
+        "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114",
+        "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=15839069"
+      ],
+      "keywords": [],
+      "search_url_templates": [],
+      "css_selector": null,
+      "css_schema": null,
+      "follow_links": false,
+      "link_url_pattern": null,
+      "max_links": 30,
+      "headlines_only": false,
+      "notes": "Combined CNBC Markets (100003114) and CNBC Investing (15839069) RSS channels."
+    },
+    {
+      "name": "yahoo_fin_core",
+      "short_name": "yh_fin",
+      "kind": "news",
+      "fetch_mode": "rss",
+      "enabled": true,
+      "weight": 1.1,
+      "urls": [
+        "https://feeds.finance.yahoo.com/rss/2.0/headline?s=SPY,QQQ,SOXX,TQQQ,SOXL&region=US&lang=en-US"
+      ],
+      "keywords": [],
+      "search_url_templates": [],
+      "css_selector": null,
+      "css_schema": null,
+      "follow_links": false,
+      "link_url_pattern": null,
+      "max_links": 25,
+      "headlines_only": false,
+      "notes": "Yahoo Finance ticker headlines for core US equity and semiconductor ETFs (SPY, QQQ, SOXX, TQQQ, SOXL)."
+    },
+    {
+      "name": "yahoo_top_news",
+      "short_name": "yh_top",
+      "kind": "news",
+      "fetch_mode": "rss",
+      "enabled": true,
+      "weight": 0.5,
+      "urls": [
+        "https://news.yahoo.com/rss/topstories"
+      ],
+      "keywords": [],
+      "search_url_templates": [],
+      "css_selector": null,
+      "css_schema": null,
+      "follow_links": false,
+      "link_url_pattern": null,
+      "max_links": 25,
+      "headlines_only": false,
+      "notes": "General US/world Yahoo News top stories (weighted lower than pure market sources)."
+    }
+  ],
+  "threads": [
+    {
+      "name": "reddit_stocks",
+      "short_name": "rd_stocks",
+      "kind": "thread",
+      "fetch_mode": "html",
+      "enabled": false,
+      "weight": 1.0,
+      "urls": [
+        "https://old.reddit.com/r/stocks/hot/"
+      ],
+      "keywords": [],
+      "search_url_templates": [],
+      "css_selector": "#siteTable",
+      "css_schema": {
+        "name": "OldRedditPosts",
+        "baseSelector": "div.thing.link",
+        "fields": [
+          {
+            "name": "thread_id",
+            "selector": "",
+            "type": "attribute",
+            "attribute": "data-fullname"
+          },
+          {
+            "name": "title",
+            "selector": "a.title",
+            "type": "text"
+          },
+          {
+            "name": "url",
+            "selector": "a.title",
+            "type": "attribute",
+            "attribute": "href"
+          },
+          {
+            "name": "author",
+            "selector": "a.author",
+            "type": "text"
+          },
+          {
+            "name": "created_at",
+            "selector": "time",
+            "type": "attribute",
+            "attribute": "datetime"
+          },
+          {
+            "name": "upvotes",
+            "selector": "div.score.unvoted",
+            "type": "text"
+          },
+          {
+            "name": "comment_count",
+            "selector": "a.comments",
+            "type": "text"
+          }
+        ]
+      },
+      "follow_links": false,
+      "link_url_pattern": "/r/stocks/comments/",
+      "max_links": 15,
+      "headlines_only": false
+    },
+    {
+      "name": "reddit_options",
+      "short_name": "rd_opts",
+      "kind": "thread",
+      "fetch_mode": "html",
+      "enabled": false,
+      "weight": 1.0,
+      "urls": [
+        "https://old.reddit.com/r/options/hot/"
+      ],
+      "keywords": [],
+      "search_url_templates": [],
+      "css_selector": "#siteTable",
+      "css_schema": {
+        "name": "OldRedditPosts",
+        "baseSelector": "div.thing.link",
+        "fields": [
+          {
+            "name": "thread_id",
+            "selector": "",
+            "type": "attribute",
+            "attribute": "data-fullname"
+          },
+          {
+            "name": "title",
+            "selector": "a.title",
+            "type": "text"
+          },
+          {
+            "name": "url",
+            "selector": "a.title",
+            "type": "attribute",
+            "attribute": "href"
+          },
+          {
+            "name": "author",
+            "selector": "a.author",
+            "type": "text"
+          },
+          {
+            "name": "created_at",
+            "selector": "time",
+            "type": "attribute",
+            "attribute": "datetime"
+          },
+          {
+            "name": "upvotes",
+            "selector": "div.score.unvoted",
+            "type": "text"
+          },
+          {
+            "name": "comment_count",
+            "selector": "a.comments",
+            "type": "text"
+          }
+        ]
+      },
+      "follow_links": false,
+      "link_url_pattern": "/r/options/comments/",
+      "max_links": 15,
+      "headlines_only": false
+    },
+    {
+      "name": "reddit_security_analysis",
+      "short_name": "rd_sec",
+      "kind": "thread",
+      "fetch_mode": "html",
+      "enabled": false,
+      "weight": 1.0,
+      "urls": [
+        "https://old.reddit.com/r/SecurityAnalysis/hot/"
+      ],
+      "keywords": [],
+      "search_url_templates": [],
+      "css_selector": "#siteTable",
+      "css_schema": {
+        "name": "OldRedditPosts",
+        "baseSelector": "div.thing.link",
+        "fields": [
+          {
+            "name": "thread_id",
+            "selector": "",
+            "type": "attribute",
+            "attribute": "data-fullname"
+          },
+          {
+            "name": "title",
+            "selector": "a.title",
+            "type": "text"
+          },
+          {
+            "name": "url",
+            "selector": "a.title",
+            "type": "attribute",
+            "attribute": "href"
+          },
+          {
+            "name": "author",
+            "selector": "a.author",
+            "type": "text"
+          },
+          {
+            "name": "created_at",
+            "selector": "time",
+            "type": "attribute",
+            "attribute": "datetime"
+          },
+          {
+            "name": "upvotes",
+            "selector": "div.score.unvoted",
+            "type": "text"
+          },
+          {
+            "name": "comment_count",
+            "selector": "a.comments",
+            "type": "text"
+          }
+        ]
+      },
+      "follow_links": false,
+      "link_url_pattern": "/r/SecurityAnalysis/comments/",
+      "max_links": 15,
+      "headlines_only": false
+    },
+    {
+      "name": "reddit_etfs",
+      "short_name": "rd_etfs",
+      "kind": "thread",
+      "fetch_mode": "html",
+      "enabled": false,
+      "weight": 1.0,
+      "urls": [
+        "https://old.reddit.com/r/ETFs/hot/"
+      ],
+      "keywords": [],
+      "search_url_templates": [],
+      "css_selector": "#siteTable",
+      "css_schema": {
+        "name": "OldRedditPosts",
+        "baseSelector": "div.thing.link",
+        "fields": [
+          {
+            "name": "thread_id",
+            "selector": "",
+            "type": "attribute",
+            "attribute": "data-fullname"
+          },
+          {
+            "name": "title",
+            "selector": "a.title",
+            "type": "text"
+          },
+          {
+            "name": "url",
+            "selector": "a.title",
+            "type": "attribute",
+            "attribute": "href"
+          },
+          {
+            "name": "author",
+            "selector": "a.author",
+            "type": "text"
+          },
+          {
+            "name": "created_at",
+            "selector": "time",
+            "type": "attribute",
+            "attribute": "datetime"
+          },
+          {
+            "name": "upvotes",
+            "selector": "div.score.unvoted",
+            "type": "text"
+          },
+          {
+            "name": "comment_count",
+            "selector": "a.comments",
+            "type": "text"
+          }
+        ]
+      },
+      "follow_links": false,
+      "link_url_pattern": "/r/ETFs/comments/",
+      "max_links": 15,
+      "headlines_only": false
+    },
+    {
+      "name": "reddit_economics",
+      "short_name": "rd_econ",
+      "kind": "thread",
+      "fetch_mode": "html",
+      "enabled": false,
+      "weight": 1.0,
+      "urls": [
+        "https://old.reddit.com/r/Economics/hot/"
+      ],
+      "keywords": [],
+      "search_url_templates": [],
+      "css_selector": "#siteTable",
+      "css_schema": {
+        "name": "OldRedditPosts",
+        "baseSelector": "div.thing.link",
+        "fields": [
+          {
+            "name": "thread_id",
+            "selector": "",
+            "type": "attribute",
+            "attribute": "data-fullname"
+          },
+          {
+            "name": "title",
+            "selector": "a.title",
+            "type": "text"
+          },
+          {
+            "name": "url",
+            "selector": "a.title",
+            "type": "attribute",
+            "attribute": "href"
+          },
+          {
+            "name": "author",
+            "selector": "a.author",
+            "type": "text"
+          },
+          {
+            "name": "created_at",
+            "selector": "time",
+            "type": "attribute",
+            "attribute": "datetime"
+          },
+          {
+            "name": "upvotes",
+            "selector": "div.score.unvoted",
+            "type": "text"
+          },
+          {
+            "name": "comment_count",
+            "selector": "a.comments",
+            "type": "text"
+          }
+        ]
+      },
+      "follow_links": false,
+      "link_url_pattern": "/r/Economics/comments/",
+      "max_links": 15,
+      "headlines_only": false
+    },
+    {
+      "name": "stocktwits_spy",
+      "short_name": "st_spy",
+      "kind": "thread",
+      "fetch_mode": "html",
+      "enabled": true,
+      "weight": 1.0,
+      "urls": [
+        "https://stocktwits.com/symbol/SPY"
+      ],
+      "keywords": [],
+      "search_url_templates": [],
+      "css_selector": null,
+      "css_schema": {
+        "name": "StocktwitsStream",
+        "baseSelector": "article[class*='StreamMessage'], article",
+        "fields": [
+          {
+            "name": "author",
+            "selector": "a[aria-label*='Avatar']",
+            "type": "attribute",
+            "attribute": "href"
+          },
+          {
+            "name": "created_at",
+            "selector": "time",
+            "type": "attribute",
+            "attribute": "datetime"
+          },
+          {
+            "name": "body",
+            "selector": "div[class*='RichTextMessage'], div[class*='body'], p",
+            "type": "text"
+          },
+          {
+            "name": "url",
+            "selector": "a[href*='/message/']",
+            "type": "attribute",
+            "attribute": "href"
+          }
+        ]
+      },
+      "follow_links": false,
+      "link_url_pattern": null,
+      "max_links": 15,
+      "headlines_only": false
+    },
+    {
+      "name": "bogleheads_investing",
+      "short_name": "bh_f10",
+      "kind": "thread",
+      "fetch_mode": "html",
+      "enabled": false,
+      "weight": 1.0,
+      "urls": [
+        "https://www.bogleheads.org/forum/viewforum.php?f=10"
+      ],
+      "keywords": [],
+      "search_url_templates": [],
+      "css_selector": "#page-body",
+      "css_schema": {
+        "name": "BogleheadsTopics",
+        "baseSelector": "li.row",
+        "fields": [
+          {
+            "name": "title",
+            "selector": "a.topictitle",
+            "type": "text"
+          },
+          {
+            "name": "url",
+            "selector": "a.topictitle",
+            "type": "attribute",
+            "attribute": "href"
+          },
+          {
+            "name": "author",
+            "selector": "div.topic-poster a.username",
+            "type": "text"
+          },
+          {
+            "name": "created_at",
+            "selector": "div.topic-poster time",
+            "type": "attribute",
+            "attribute": "datetime"
+          },
+          {
+            "name": "comment_count",
+            "selector": "dd.posts",
+            "type": "text"
+          }
+        ]
+      },
+      "follow_links": false,
+      "link_url_pattern": "viewtopic\\.php",
+      "max_links": 15,
+      "headlines_only": false
+    },
+    {
+      "name": "hackernews_front",
+      "short_name": "hn_front",
+      "kind": "thread",
+      "fetch_mode": "html",
+      "enabled": true,
+      "weight": 0.75,
+      "urls": [
+        "https://news.ycombinator.com/"
+      ],
+      "keywords": [],
+      "search_url_templates": [],
+      "css_selector": "#hnmain",
+      "css_schema": {
+        "name": "HackerNewsFront",
+        "baseSelector": "tr.athing",
+        "fields": [
+          {
+            "name": "thread_id",
+            "selector": "",
+            "type": "attribute",
+            "attribute": "id"
+          },
+          {
+            "name": "title",
+            "selector": "span.titleline > a",
+            "type": "text"
+          },
+          {
+            "name": "url",
+            "selector": "span.titleline > a",
+            "type": "attribute",
+            "attribute": "href"
+          }
+        ]
+      },
+      "follow_links": false,
+      "link_url_pattern": "item\\?id=",
+      "max_links": 20,
+      "headlines_only": false
+    }
+  ],
+  "search_engines": [
+    {
+      "name": "google_news_search",
+      "short_name": "gnews_kw",
+      "kind": "news",
+      "pull_method": "keyword",
+      "fetch_mode": "rss",
+      "enabled": true,
+      "weight": 1.0,
+      "urls": [],
+      "keywords": [],
+      "search_url_templates": [
+        "https://news.google.com/rss/search?q={keyword}&hl=en-US&gl=US&ceid=US:en"
+      ],
+      "css_selector": null,
+      "css_schema": null,
+      "follow_links": false,
+      "link_url_pattern": null,
+      "max_links": 25,
+      "headlines_only": false,
+      "notes": "Google News RSS keyword search endpoint."
+    },
+    {
+      "name": "bing_news_search",
+      "short_name": "bing_kw",
+      "kind": "news",
+      "pull_method": "keyword",
+      "fetch_mode": "rss",
+      "enabled": true,
+      "weight": 1.0,
+      "urls": [],
+      "keywords": [],
+      "search_url_templates": [
+        "https://www.bing.com/news/search?q={keyword}&format=rss"
+      ],
+      "css_selector": null,
+      "css_schema": null,
+      "follow_links": false,
+      "link_url_pattern": null,
+      "max_links": 20,
+      "headlines_only": false,
+      "notes": "Bing News RSS keyword search endpoint."
+    }
+  ]
+}

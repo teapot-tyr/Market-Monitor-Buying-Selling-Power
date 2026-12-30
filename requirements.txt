@@ -1,0 +1,29 @@
+# Core Data & Numerical Computing
+numpy==2.0.2
+pandas==2.2.3
+
+# Market, Macro & Sentiment Data Feeds
+fredapi==0.5.2
+yfinance==0.2.58
+requests==2.32.5
+pytrends==4.9.2
+
+# Excel & HTML Table Parsing / Export
+xlrd==2.0.2
+openpyxl==3.1.5
+xlsxwriter==3.2.5
+lxml==6.0.1
+beautifulsoup4==4.15.0
+
+# Plotting (used by legacy/helper scripts)
+matplotlib==3.9.4
+
+# Web Crawling, HTTP Impersonation, Parquet & Sentiment Models
+crawl4ai
+playwright
+curl_cffi
+feedparser
+pyarrow
+transformers
+torch
+google-genai

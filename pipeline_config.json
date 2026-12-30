@@ -1,0 +1,504 @@
+{
+  "blocks_to_run": [
+    "etf_market_daily",
+    "etf_flow_daily",
+    "fred_index_daily",
+    "fred_fed_banking_money_supply",
+    "fred_household_liquidity_leverage",
+    "fred_household_investment",
+    "finra_monthly_margin_and_cash",
+    "finra_daily_short_sale_volume",
+    "ici_fund_flows",
+    "tradition_rss_news_sentiment",
+    "index_vwap_calculator",
+    "cftc_cot_monitor",
+    "news_threads_analyzer",
+    "occ_option_positioning",
+    "pension_rebalancing"
+  ],
+  "etf_market_daily": {
+    "enabled": true,
+    "start_date": "2024-01-01",
+    "end_date": "",
+    "etf_market_previous_output_path": "outputs/etf_market_daily_monitor.csv",
+    "etf_market_output_path": "outputs/etf_market_daily_monitor.csv",
+    "etf_aggregates_previous_output_path": "outputs/etf_market_aggregates_and_spreads.csv",
+    "etf_aggregates_output_path": "outputs/etf_market_aggregates_and_spreads.csv",
+    "warmup_days": 400,
+    "yfinance_config_path": "yfinance_source_config.json",
+    "etf_mapping_path": "etf_mapping.json",
+    "z_window_daily": 60,
+    "z_clip": 3.0,
+    "z_min_periods_divisor": 3,
+    "z_min_periods_floor": 4,
+    "ret_window_days": 5,
+    "rvol_window_days": 20,
+    "rvol_min_periods": 10,
+    "trading_days_per_year": 252
+  },
+  "etf_flow_daily": {
+    "enabled": true,
+    "start_date": "2024-01-01",
+    "end_date": "",
+    "etf_flow_cash_previous_output_path": "outputs/etf_est_flow_cash.csv",
+    "etf_flow_cash_output_path": "outputs/etf_est_flow_cash.csv",
+    "etf_flow_non_cash_previous_output_path": "outputs/etf_est_flow_non_cash.csv",
+    "etf_flow_non_cash_output_path": "outputs/etf_est_flow_non_cash.csv",
+    "warmup_days": 400,
+    "yfinance_config_path": "yfinance_source_config.json",
+    "holdings_config_path": "holdings_source_config.json",
+    "etf_mapping_path": "etf_mapping.json",
+    "rule_6c11_sources": {},
+    "z_window_daily": 60,
+    "z_clip": 3.0,
+    "z_min_periods_divisor": 3,
+    "z_min_periods_floor": 4,
+    "ret_window_days": 5
+  },
+  "fred_index_daily": {
+    "enabled": true,
+    "start_date": "2024-01-01",
+    "end_date": "",
+    "previous_output_path": "outputs/fred_daily_liquidity_and_index.csv",
+    "output_path": "outputs/fred_daily_liquidity_and_index.csv",
+    "warmup_days": 400,
+    "fed_config_path": "fed_source_config.json",
+    "z_window_daily": 60,
+    "z_clip": 3.0,
+    "z_min_periods_divisor": 3,
+    "z_min_periods_floor": 4,
+    "ret_window_days": 5,
+    "rvol_window_days": 20,
+    "trading_days_per_year": 252,
+    "index_tickers": {
+      "vol_tickers": [
+        "VIXCLS",
+        "VXVCLS"
+      ],
+      "rates_tickers": [
+        "DFF",
+        "IORB",
+        "SOFR",
+        "DTB3",
+        "DGS1",
+        "DGS10"
+      ],
+      "equity_tickers": [
+        "SP500"
+      ],
+      "credit_tickers": [
+        "BAMLCC0A0CMTRIV",
+        "BAMLHYH0A0HYM2TRIV",
+        "BAMLC0A0CM",
+        "BAMLH0A0HYM2"
+      ],
+      "commodity_tickers": [
+        "PALLFNFINDEXM",
+        "DCOILWTICO",
+        "DCOILBRENTEU",
+        "IQ12260",
+        "PCOPPUSDM",
+        "PSOYBUSDM"
+      ],
+      "currency_tickers": [
+        "DTWEXAFEGS",
+        "DEXUSEU",
+        "DEXJPUS",
+        "DEXCHUS"
+      ]
+    }
+  },
+  "fred_fed_banking_money_supply": {
+    "enabled": true,
+    "start_date": "2024-01-01",
+    "end_date": "",
+    "previous_output_path": "outputs/fred_fed_banking_money_supply.csv",
+    "output_path": "outputs/fred_fed_banking_money_supply.csv",
+    "warmup_days": 400,
+    "fred_slow_diff_periods": 4,
+    "fed_config_path": "fed_source_config.json"
+  },
+  "fred_household_liquidity_leverage": {
+    "enabled": true,
+    "start_date": "2024-01-01",
+    "end_date": "",
+    "previous_output_path": "outputs/fred_household_liquidity_leverage.csv",
+    "output_path": "outputs/fred_household_liquidity_leverage.csv",
+    "warmup_days": 400,
+    "z_window_slow": 12,
+    "z_clip": 3.0,
+    "z_min_periods_divisor": 3,
+    "z_min_periods_floor": 4,
+    "fred_slow_diff_periods": 4,
+    "fed_config_path": "fed_source_config.json"
+  },
+  "fred_household_investment": {
+    "enabled": true,
+    "start_date": "2024-01-01",
+    "end_date": "",
+    "previous_output_path": "outputs/fred_household_investment.csv",
+    "output_path": "outputs/fred_household_investment.csv",
+    "warmup_days": 400,
+    "fed_config_path": "fed_source_config.json"
+  },
+  "finra_monthly_margin_and_cash": {
+    "enabled": true,
+    "start_date": "2024-01-01",
+    "end_date": "",
+    "previous_output_path": "outputs/finra_monthly_margin_and_cash.csv",
+    "output_path": "outputs/finra_monthly_margin_and_cash.csv",
+    "finra_config_path": "finra_source_config.json"
+  },
+  "finra_daily_short_sale_volume": {
+    "enabled": true,
+    "start_date": "2024-01-01",
+    "end_date": "",
+    "previous_output_path": "outputs/finra_daily_short_sale_volume.csv",
+    "output_path": "outputs/finra_daily_short_sale_volume.csv",
+    "warmup_days": 400,
+    "z_window_daily": 60,
+    "z_clip": 3.0,
+    "z_min_periods_divisor": 3,
+    "z_min_periods_floor": 4,
+    "finra_config_path": "finra_source_config.json",
+    "etf_mapping_path": "etf_mapping.json"
+  },
+  "ici_fund_flows": {
+    "enabled": true,
+    "start_date": "2024-01-01",
+    "end_date": "",
+    "previous_output_path": "outputs/ici_fund_flows.csv",
+    "output_path": "outputs/ici_fund_flows.csv",
+    "warmup_days": 400,
+    "z_window_slow": 12,
+    "z_clip": 3.0,
+    "z_min_periods_divisor": 3,
+    "z_min_periods_floor": 4,
+    "ici_ma_window": 4,
+    "ici_ma_min_periods": 2,
+    "ici_config_path": "ici_source_config.json"
+  },
+  "tradition_rss_news_sentiment": {
+    "enabled": true,
+    "start_date": "2024-01-01",
+    "end_date": "",
+    "previous_output_path": "outputs/tradition_rss_news_sentiment.csv",
+    "output_path": "outputs/tradition_rss_news_sentiment.csv",
+    "sentiment": {
+      "enable_google_trends": false,
+      "keywords": [
+        "TQQQ",
+        "SOXL",
+        "stock market",
+        "margin debt",
+        "money market"
+      ],
+      "timeframe": "now 7-d",
+      "geo": "US",
+      "trends_sleep_sec": 3.0,
+      "rss_feeds": {
+        "cnbc_markets": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114",
+        "cnbc_investing": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=15839069",
+        "yahoo_top_news": "https://news.yahoo.com/rss/topstories",
+        "yahoo_fin_core": "https://feeds.finance.yahoo.com/rss/2.0/headline?s=SPY,QQQ,SOXX,TQQQ,SOXL&region=US&lang=en-US"
+      },
+      "positive_words": [
+        "surge",
+        "surges",
+        "rally",
+        "rallies",
+        "gain",
+        "gains",
+        "bull",
+        "bullish",
+        "inflow",
+        "inflows",
+        "record",
+        "boom",
+        "beat",
+        "beats",
+        "breakout",
+        "buyback"
+      ],
+      "negative_words": [
+        "drop",
+        "drops",
+        "plunge",
+        "plunges",
+        "selloff",
+        "sell-off",
+        "bear",
+        "bearish",
+        "outflow",
+        "outflows",
+        "slump",
+        "crash",
+        "fear",
+        "fears",
+        "warning",
+        "unwind"
+      ],
+      "request_timeout": 15,
+      "z_window": 30,
+      "z_min_periods": 3,
+      "z_clip": 3.0
+    }
+  },
+  "index_vwap_calculator": {
+    "enabled": true,
+    "start_date": "2026-09-16",
+    "end_date": "",
+    "previous_output_paths": {
+      "1d": {
+        "etf": "outputs/etf_daily_vwap_1d.csv",
+        "stocks": "outputs/merged_IndexETF_constituents_stocks_daily_vwap_1d.csv",
+        "proxy": "outputs/index_proxy_daily_vwap_1d.csv"
+      },
+      "5m": {
+        "etf": "outputs/etf_daily_vwap_5m.csv",
+        "stocks": "outputs/merged_IndexETF_constituents_stocks_daily_vwap_5m.csv",
+        "proxy": "outputs/index_proxy_daily_vwap_5m.csv"
+      }
+    },
+    "output_dir": "outputs",
+    "output_filenames": {
+      "constituents": "index_constituents_{date}.csv",
+      "etf_long": "etf_daily_vwap_{interval}.csv",
+      "etf_wide": "etf_daily_vwap_wide_{interval}.csv",
+      "stocks_long": "merged_IndexETF_constituents_stocks_daily_vwap_{interval}.csv",
+      "stocks_wide": "merged_IndexETF_constituents_stocks_daily_vwap_wide_{interval}.csv",
+      "proxy_long": "index_proxy_daily_vwap_{interval}.csv",
+      "proxy_wide": "index_proxy_daily_vwap_wide_{interval}.csv"
+    },
+    "index_mapping_path": "index_mapping.json",
+    "holdings_config_path": "holdings_source_config.json",
+    "yfinance_config_path": "yfinance_source_config.json",
+    "intervals": [
+      "1d",
+      "5m"
+    ],
+    "top_n": 30,
+    "auto_adjust": false,
+    "normalize_components_weight": false,
+    "include_proxy": true
+  },
+  "cftc_cot_monitor": {
+    "enabled": true,
+    "start_date": "2005-01-01",
+    "end_date": "",
+    "previous_output_path": "outputs/cftc_cot_positioning_long.csv",
+    "output_dir": "outputs",
+    "long_output_path": "outputs/cftc_cot_positioning_long.csv",
+    "wide_output_path": "outputs/cftc_cot_positioning_wide.csv",
+    "cftc_source_config_path": "cftc_source_config.json",
+    "report_types": [
+      "TFF",
+      "Disaggregated"
+    ],
+    "include_optional_contracts": true,
+    "cot_sentiment_index_rolling_weeks": 156,
+    "cot_min_periods": 52,
+    "zscore_ddof": 0,
+    "contract_mapping_path": "cftc_contract_mapping.json",
+    "tff_codes": [
+      "098662",
+      "099741",
+      "097741",
+      "134741",
+      "134742",
+      "042601",
+      "044601",
+      "043602",
+      "043607",
+      "020601",
+      "020604",
+      "13874A",
+      "209742",
+      "124603",
+      "239742",
+      "33874A",
+      "244041",
+      "244042",
+      "1170E1"
+    ],
+    "disaggregated_codes": [
+      "088691",
+      "085692",
+      "191691",
+      "191693",
+      "067651",
+      "023651",
+      "002602",
+      "005602",
+      "083731",
+      "033661",
+      "057642",
+      "061641",
+      "052641"
+    ]
+  },
+  "news_threads_crawler": {
+    "enabled": true,
+    "start_date": "2026-12-01",
+    "end_date": "",
+    "previous_output_json_path": "outputs/news_threads_crawl.json",
+    "output_json_path": "outputs/news_threads_crawl.json",
+    "previous_output_csv_path": "outputs/news_threads_crawl.csv",
+    "output_csv_path": "outputs/news_threads_crawl.csv",
+    "sources_metadata_path": "news_threads_sources.json",
+    "default_kind": "news",
+    "crawl_url_sources": true,
+    "keyword_search_enabled": true,
+    "search_engines": {
+      "google_news_search": true,
+      "bing_news_search": true
+    },
+    "keywords": [
+      "TQQQ",
+      "SOXL",
+      "stock market",
+      "margin debt",
+      "money market"
+    ],
+    "include_live_content": true,
+    "include_snippets": true,
+    "snippet_max_chars": 280,
+    "keep_undated_items": true,
+    "filter_by_keywords": false,
+    "headless": true,
+    "enable_stealth": true,
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "storage_state_path": null,
+    "use_persistent_context": false,
+    "user_data_dir": null,
+    "page_timeout_ms": 30000,
+    "delay_before_return_html": 2.0,
+    "wait_until": "domcontentloaded",
+    "word_count_threshold": 10,
+    "bypass_cache": true,
+    "max_concurrent": 5,
+    "archive_dir": "outputs/news_threads_archive",
+    "archive_filename_template": "{short_name}_{timestamp}_{start_date}_{period}.json",
+    "use_existing_crawled_data": false,
+    "reuse_existing_only": false,
+    "existing_crawled_dir": "outputs/news_threads_archive",
+    "history_parquet_path": "outputs/crawl4ai_items_history.parquet"
+  },
+  "news_threads_analyzer": {
+    "enabled": true,
+    "start_date": "2026-12-01",
+    "end_date": "",
+    "previous_output_path": "outputs/news_threads_nssi_daily.csv",
+    "nssi_output_path": "outputs/news_threads_nssi_daily.csv",
+    "per_source_previous_output_path": "outputs/news_threads_nssi_by_source.csv",
+    "per_source_nssi_output_path": "outputs/news_threads_nssi_by_source.csv",
+    "sentiment_labels_path": "outputs/news_threads_sentiment_labels.parquet",
+    "log_path": "outputs/news_threads_analyzer.log",
+    "models": {
+      "prosus_finbert": {
+        "enabled": true,
+        "backend": "huggingface",
+        "model_name": "ProsusAI/finbert",
+        "batch_size": 16,
+        "max_chars": 1500,
+        "timeout_sec": 60
+      },
+      "finbert_tone": {
+        "enabled": true,
+        "backend": "huggingface",
+        "model_name": "yiyanghkust/finbert-tone",
+        "batch_size": 16,
+        "max_chars": 1500,
+        "timeout_sec": 60
+      },
+      "gemini": {
+        "enabled": true,
+        "backend": "gemini",
+        "model_name": "gemini-3.5-flash-lite",
+        "api_key": null,
+        "api_key_env": "GEMINI_API_KEY",
+        "batch_size": 16,
+        "max_chars": 2000,
+        "timeout_sec": 30,
+        "max_retries": 3,
+        "retry_backoff_sec": 1.5
+      }
+    }
+  },
+  "occ_option_positioning": {
+    "enabled": true,
+    "start_date": "2026-12-28",
+    "end_date": "",
+    "occ_source_config_path": "occ_source_config.json",
+    "option_mapping_path": "occ_option_mapping.json",
+    "output_dir": "outputs",
+    "daily_filename_template": "occ_option_daily_summary_{asset_type}.csv",
+    "expiration_filename_template": "occ_option_expiration_summary_{asset_type}.csv",
+    "previous_output_paths": {
+      "equity": {
+        "daily": "outputs/occ_option_daily_summary_equity.csv",
+        "expiration": "outputs/occ_option_expiration_summary_equity.csv"
+      },
+      "vol": {
+        "daily": "outputs/occ_option_daily_summary_vol.csv",
+        "expiration": "outputs/occ_option_expiration_summary_vol.csv"
+      },
+      "treasury": {
+        "daily": "outputs/occ_option_daily_summary_treasury.csv",
+        "expiration": "outputs/occ_option_expiration_summary_treasury.csv"
+      },
+      "ig": {
+        "daily": "outputs/occ_option_daily_summary_ig.csv",
+        "expiration": "outputs/occ_option_expiration_summary_ig.csv"
+      },
+      "hy": {
+        "daily": "outputs/occ_option_daily_summary_hy.csv",
+        "expiration": "outputs/occ_option_expiration_summary_hy.csv"
+      },
+      "commodity": {
+        "daily": "outputs/occ_option_daily_summary_commodity.csv",
+        "expiration": "outputs/occ_option_expiration_summary_commodity.csv"
+      }
+    }
+  },
+  "pension_rebalancing": {
+    "enabled": true,
+    "start_date": "2024-01-01",
+    "end_date": "",
+    "previous_output_paths": {
+      "quarterly_holdings": "outputs/pension_z1_holdings_quarterly.csv",
+      "rebalancing_pressure": "outputs/pension_rebalancing_pressure.csv"
+    },
+    "output_paths": {
+      "quarterly_holdings": "outputs/pension_z1_holdings_quarterly.csv",
+      "rebalancing_pressure": "outputs/pension_rebalancing_pressure.csv"
+    },
+    "warmup_days": 400,
+    "fed_config_path": "fed_source_config.json",
+    "ppd_config_path": "ppd_source_config.json",
+    "sec_pension_config_path": "sec_pension_source_config.json",
+    "yfinance_config_path": "yfinance_source_config.json",
+    "mapping_path": "pension_rebalancing_mapping.json",
+    "benchmark_proxies": {
+      "equity_domestic": "SPY",
+      "equity_intl": "ACWX",
+      "bond_treasury": "TLT",
+      "bond_corporate": "LQD",
+      "bond_core": "AGG",
+      "cash": "SGOV"
+    },
+    "target_weights_override": {
+      "state_local_db": null,
+      "private_db": null
+    },
+    "use_ppd_targets": true,
+    "use_sec_targets": true,
+    "drift_band_bps": 0.0,
+    "month_end_window_days": 5,
+    "quarter_end_window_days": 5,
+    "z_window_daily": 60,
+    "z_clip": 3.0,
+    "z_min_periods_divisor": 3,
+    "z_min_periods_floor": 4
+  }
+}

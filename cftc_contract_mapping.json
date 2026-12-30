@@ -1,0 +1,263 @@
+{
+  "TFF": [
+    {
+      "asset_group": "FX",
+      "asset": "USD Index",
+      "cftc_contract_market_code": "098662",
+      "exchange_ticker": "DX",
+      "market_name": "USD INDEX - ICE FUTURES U.S.",
+      "notes": "Broad DXY positioning"
+    },
+    {
+      "asset_group": "FX",
+      "asset": "Euro",
+      "cftc_contract_market_code": "099741",
+      "exchange_ticker": "6E",
+      "market_name": "EURO FX - CHICAGO MERCANTILE EXCHANGE",
+      "notes": "Primary EUR/USD institutional & hedge-fund contract"
+    },
+    {
+      "asset_group": "FX",
+      "asset": "Japanese Yen",
+      "cftc_contract_market_code": "097741",
+      "exchange_ticker": "6J",
+      "market_name": "JAPANESE YEN - CHICAGO MERCANTILE EXCHANGE",
+      "notes": "Quoted in USD per JPY (long = bullish JPY / bearish USD/JPY)"
+    },
+    {
+      "asset_group": "Rates",
+      "asset": "3M SOFR",
+      "cftc_contract_market_code": "134741",
+      "exchange_ticker": "SR3",
+      "market_name": "SOFR-3M - CHICAGO MERCANTILE EXCHANGE",
+      "notes": "Primary short-rate benchmark (replaced Eurodollar)"
+    },
+    {
+      "asset_group": "Rates",
+      "asset": "1M SOFR",
+      "cftc_contract_market_code": "134742",
+      "exchange_ticker": "SR1",
+      "market_name": "SOFR-1M - CHICAGO MERCANTILE EXCHANGE",
+      "notes": "Near-term FOMC meeting-date rate expectations",
+      "optional": true
+    },
+    {
+      "asset_group": "Rates",
+      "asset": "2-Year Treasury Note",
+      "cftc_contract_market_code": "042601",
+      "exchange_ticker": "ZT",
+      "market_name": "UST 2Y NOTE - CHICAGO BOARD OF TRADE",
+      "notes": "Front-end policy-sensitive duration"
+    },
+    {
+      "asset_group": "Rates",
+      "asset": "5-Year Treasury Note",
+      "cftc_contract_market_code": "044601",
+      "exchange_ticker": "ZF",
+      "market_name": "UST 5Y NOTE - CHICAGO BOARD OF TRADE",
+      "notes": "Belly of the curve"
+    },
+    {
+      "asset_group": "Rates",
+      "asset": "10-Year Treasury Note",
+      "cftc_contract_market_code": "043602",
+      "exchange_ticker": "ZN",
+      "market_name": "UST 10Y NOTE - CHICAGO BOARD OF TRADE",
+      "notes": "Benchmark intermediate duration"
+    },
+    {
+      "asset_group": "Rates",
+      "asset": "Ultra 10-Year T-Note",
+      "cftc_contract_market_code": "043607",
+      "exchange_ticker": "TN",
+      "market_name": "ULTRA UST 10Y - CHICAGO BOARD OF TRADE",
+      "notes": "True ~9.5-10Y CTD deliverable duration"
+    },
+    {
+      "asset_group": "Rates",
+      "asset": "30-Year Treasury Bond",
+      "cftc_contract_market_code": "020601",
+      "exchange_ticker": "ZB",
+      "market_name": "UST BOND - CHICAGO BOARD OF TRADE",
+      "notes": "Classic long-bond duration"
+    },
+    {
+      "asset_group": "Rates",
+      "asset": "Ultra T-Bond (Long)",
+      "cftc_contract_market_code": "020604",
+      "exchange_ticker": "UB",
+      "market_name": "ULTRA UST BOND - CHICAGO BOARD OF TRADE",
+      "notes": "Longest-duration point on the curve (25Y+ deliverable)"
+    },
+    {
+      "asset_group": "Equities_Vol",
+      "asset": "S&P 500 (E-mini)",
+      "cftc_contract_market_code": "13874A",
+      "exchange_ticker": "ES",
+      "market_name": "E-MINI S&P 500 - CHICAGO MERCANTILE EXCHANGE",
+      "notes": "Flagship U.S. large-cap positioning"
+    },
+    {
+      "asset_group": "Equities_Vol",
+      "asset": "Nasdaq-100 (E-mini)",
+      "cftc_contract_market_code": "209742",
+      "exchange_ticker": "NQ",
+      "market_name": "NASDAQ MINI - CHICAGO MERCANTILE EXCHANGE",
+      "notes": "Tech/growth-heavy U.S. large-cap positioning"
+    },
+    {
+      "asset_group": "Equities_Vol",
+      "asset": "Dow Jones (E-mini)",
+      "cftc_contract_market_code": "124603",
+      "exchange_ticker": "YM",
+      "market_name": "DJIA x $5 - CHICAGO BOARD OF TRADE",
+      "notes": "U.S. blue-chip / industrial equity positioning"
+    },
+    {
+      "asset_group": "Equities_Vol",
+      "asset": "Russell 2000 (E-mini)",
+      "cftc_contract_market_code": "239742",
+      "exchange_ticker": "RTY",
+      "market_name": "RUSSELL E-MINI - CHICAGO MERCANTILE EXCHANGE",
+      "notes": "U.S. small-cap / domestic cyclical positioning"
+    },
+    {
+      "asset_group": "Equities_Vol",
+      "asset": "S&P MidCap 400 (E-mini)",
+      "cftc_contract_market_code": "33874A",
+      "exchange_ticker": "EMD",
+      "market_name": "E-MINI S&P 400 STOCK INDEX - CHICAGO MERCANTILE EXCHANGE",
+      "notes": "U.S. mid-cap positioning (CFTC Socrata code 33874A)"
+    },
+    {
+      "asset_group": "Equities_Vol",
+      "asset": "MSCI EAFE (ex-US DM)",
+      "cftc_contract_market_code": "244041",
+      "exchange_ticker": "MFS",
+      "market_name": "MSCI EAFE - ICE FUTURES U.S.",
+      "notes": "Developed markets ex-US & Canada (Europe, Japan, Aus)"
+    },
+    {
+      "asset_group": "Equities_Vol",
+      "asset": "MSCI Emerging Markets",
+      "cftc_contract_market_code": "244042",
+      "exchange_ticker": "MME",
+      "market_name": "MSCI EM INDEX - ICE FUTURES U.S.",
+      "notes": "Emerging markets ex-US equity positioning"
+    },
+    {
+      "asset_group": "Equities_Vol",
+      "asset": "Cboe VIX Futures",
+      "cftc_contract_market_code": "1170E1",
+      "exchange_ticker": "VX",
+      "market_name": "VIX FUTURES - CBOE FUTURES EXCHANGE",
+      "notes": "Volatility positioning (watch Leveraged Money net short vs. long)"
+    }
+  ],
+  "Disaggregated": [
+    {
+      "asset_group": "Metals",
+      "asset": "Gold",
+      "cftc_contract_market_code": "088691",
+      "exchange_ticker": "GC",
+      "market_name": "GOLD - COMMODITY EXCHANGE INC.",
+      "notes": "Primary precious-metal / monetary hedge contract"
+    },
+    {
+      "asset_group": "Metals",
+      "asset": "High-Grade Copper",
+      "cftc_contract_market_code": "085692",
+      "exchange_ticker": "HG",
+      "market_name": "COPPER- #1 - COMMODITY EXCHANGE INC.",
+      "notes": "Industrial / global manufacturing bellwether"
+    },
+    {
+      "asset_group": "Metals",
+      "asset": "Aluminum",
+      "cftc_contract_market_code": "191691",
+      "exchange_ticker": "ALI",
+      "market_name": "ALUMINUM - COMMODITY EXCHANGE INC.",
+      "notes": "COMEX physical aluminum (thinner OI than LME)"
+    },
+    {
+      "asset_group": "Metals",
+      "asset": "Aluminum MWP",
+      "cftc_contract_market_code": "191693",
+      "exchange_ticker": "AUP",
+      "market_name": "ALUMINUM MWP - COMMODITY EXCHANGE INC.",
+      "notes": "COMEX U.S. Midwest Premium aluminum"
+    },
+    {
+      "asset_group": "Energy",
+      "asset": "Crude Oil (WTI)",
+      "cftc_contract_market_code": "067651",
+      "exchange_ticker": "CL",
+      "market_name": "WTI-PHYSICAL - NEW YORK MERCANTILE EXCHANGE",
+      "notes": "Benchmark U.S. crude oil futures"
+    },
+    {
+      "asset_group": "Energy",
+      "asset": "Natural Gas",
+      "cftc_contract_market_code": "023651",
+      "exchange_ticker": "NG",
+      "market_name": "HENRY HUB - NEW YORK MERCANTILE EXCHANGE",
+      "notes": "Primary U.S. natural gas futures"
+    },
+    {
+      "asset_group": "Grains_Oilseeds",
+      "asset": "Corn",
+      "cftc_contract_market_code": "002602",
+      "exchange_ticker": "ZC",
+      "market_name": "CORN - CHICAGO BOARD OF TRADE",
+      "notes": "Benchmark U.S. feed/ethanol grain contract"
+    },
+    {
+      "asset_group": "Grains_Oilseeds",
+      "asset": "Soybeans",
+      "cftc_contract_market_code": "005602",
+      "exchange_ticker": "ZS",
+      "market_name": "SOYBEANS - CHICAGO BOARD OF TRADE",
+      "notes": "Benchmark global oilseed contract"
+    },
+    {
+      "asset_group": "Softs_Ag",
+      "asset": "Coffee",
+      "cftc_contract_market_code": "083731",
+      "exchange_ticker": "KC",
+      "market_name": "COFFEE C - ICE FUTURES U.S.",
+      "notes": "Arabica coffee benchmark"
+    },
+    {
+      "asset_group": "Softs_Ag",
+      "asset": "Cotton",
+      "cftc_contract_market_code": "033661",
+      "exchange_ticker": "CT",
+      "market_name": "COTTON NO. 2 - ICE FUTURES U.S.",
+      "notes": "Global cotton benchmark"
+    },
+    {
+      "asset_group": "Livestock_Dairy",
+      "asset": "Live Cattle",
+      "cftc_contract_market_code": "057642",
+      "exchange_ticker": "LE",
+      "market_name": "LIVE CATTLE - CHICAGO MERCANTILE EXCHANGE",
+      "notes": "Fed cattle / beef complex benchmark"
+    },
+    {
+      "asset_group": "Livestock_Dairy",
+      "asset": "Feeder Cattle",
+      "cftc_contract_market_code": "061641",
+      "exchange_ticker": "GF",
+      "market_name": "FEEDER CATTLE - CHICAGO MERCANTILE EXCHANGE",
+      "notes": "Stocker/feeder cattle input contract"
+    },
+    {
+      "asset_group": "Livestock_Dairy",
+      "asset": "Dairy (Class III Milk)",
+      "cftc_contract_market_code": "052641",
+      "exchange_ticker": "DC",
+      "market_name": "MILK, Class III - CHICAGO MERCANTILE EXCHANGE",
+      "notes": "Most liquid U.S. dairy contract"
+    }
+  ]
+}

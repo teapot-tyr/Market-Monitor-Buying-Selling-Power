@@ -1,0 +1,17 @@
+{
+  "finra_url": "https://www.finra.org/rules-guidance/key-topics/margin-accounts/margin-statistics",
+  "finra_known_workbook_url": "https://www.finra.org/sites/default/files/2021-03/margin-statistics.xlsx",
+  "finra_local_fallback": null,
+  "finra_margin_raw_path": "inputs/data/finra_margin_raw.csv",
+  "finra_short_url_template": "https://cdn.finra.org/equity/regsho/daily/CNMSshvol{ymd}.txt",
+  "finra_short_output_dir": "inputs/data",
+  "finra_short_market_filename": "finra_short_MARKET.csv",
+  "finra_short_ticker_template": "finra_short_{ticker}.csv",
+  "finra_short_max_workers": 12,
+  "finra_short_timeout": 15,
+  "finra_short_retries": 1,
+  "http_timeout": 20,
+  "http_retries": 2,
+  "http_backoff_sec": 0.8,
+  "user_agent": "Mozilla/5.0 (compatible; RetailFlowMonitor/1.0)"
+}

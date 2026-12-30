@@ -1,0 +1,93 @@
+{
+  "benchmark_proxies": {
+    "equity_domestic": "SPY",
+    "equity_intl": "ACWX",
+    "bond_treasury": "TLT",
+    "bond_corporate": "LQD",
+    "bond_core": "AGG",
+    "cash": "SGOV"
+  },
+  "mf_lookthrough_shares": {
+    "equity_domestic": 0.45,
+    "equity_intl": 0.20,
+    "bond_core": 0.28,
+    "cash": 0.07
+  },
+  "default_target_weights": {
+    "state_local_db": {
+      "equity_domestic": 0.26,
+      "equity_intl": 0.18,
+      "bond_treasury": 0.06,
+      "bond_corporate": 0.06,
+      "bond_core": 0.13,
+      "cash": 0.02,
+      "alternatives": 0.29
+    },
+    "private_db": {
+      "equity_domestic": 0.16,
+      "equity_intl": 0.10,
+      "bond_treasury": 0.22,
+      "bond_corporate": 0.30,
+      "bond_core": 0.04,
+      "cash": 0.03,
+      "alternatives": 0.15
+    },
+    "private_dc": {
+      "equity_domestic": 0.46,
+      "equity_intl": 0.20,
+      "bond_treasury": 0.06,
+      "bond_corporate": 0.06,
+      "bond_core": 0.14,
+      "cash": 0.06,
+      "alternatives": 0.02
+    },
+    "state_local_dc": {
+      "equity_domestic": 0.45,
+      "equity_intl": 0.18,
+      "bond_treasury": 0.05,
+      "bond_corporate": 0.05,
+      "bond_core": 0.17,
+      "cash": 0.08,
+      "alternatives": 0.02
+    },
+    "federal_db": {
+      "equity_domestic": 0.0,
+      "equity_intl": 0.0,
+      "bond_treasury": 1.0,
+      "bond_corporate": 0.0,
+      "bond_core": 0.0,
+      "cash": 0.0,
+      "alternatives": 0.0
+    },
+    "federal_dc": {
+      "equity_domestic": 0.44,
+      "equity_intl": 0.12,
+      "bond_treasury": 0.26,
+      "bond_corporate": 0.0,
+      "bond_core": 0.15,
+      "cash": 0.03,
+      "alternatives": 0.0
+    }
+  },
+  "rebalance_participation": {
+    "state_local_db": 1.0,
+    "private_db": 1.0,
+    "private_dc": 0.25,
+    "state_local_dc": 0.25,
+    "federal_db": 0.0,
+    "federal_dc": 0.25
+  },
+  "drift_band_bps": 0.0,
+  "use_ppd_targets": true,
+  "use_sec_targets": true,
+  "ppd_min_reported_sum": 0.5,
+  "ppd_max_reported_sum": 1.25,
+  "sec_min_reported_sum": 0.5,
+  "sec_max_reported_sum": 1.25,
+  "month_end_window_days": 5,
+  "quarter_end_window_days": 5,
+  "z_window_daily": 60,
+  "z_clip": 3.0,
+  "z_min_periods_divisor": 3,
+  "z_min_periods_floor": 4
+}

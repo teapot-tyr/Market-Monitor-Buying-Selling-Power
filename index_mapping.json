@@ -1,0 +1,44 @@
+[
+  {
+    "name": "SP500",
+    "raw_ticker": "^GSPC",
+    "etfs": ["SPY"],
+    "holdings_source": "ssga:spy"
+  },
+  {
+    "name": "NASDAQ_COMP",
+    "raw_ticker": "^IXIC",
+    "etfs": ["ONEQ"],
+    "holdings_source": "nasdaq_api"
+  },
+  {
+    "name": "DJI",
+    "raw_ticker": "^DJI",
+    "etfs": ["DIA"],
+    "holdings_source": "ssga:dia"
+  },
+  {
+    "name": "RUSSELL_2000",
+    "raw_ticker": "^RUT",
+    "etfs": ["IWM"],
+    "holdings_source": "ishares:iwm"
+  },
+  {
+    "name": "SP_MIDCAP_400",
+    "raw_ticker": "^MID",
+    "etfs": ["MDY"],
+    "holdings_source": "ssga:mdy"
+  },
+  {
+    "name": "NASDAQ_100",
+    "raw_ticker": "^NDX",
+    "etfs": ["QQQ"],
+    "holdings_source": "nasdaq100_api"
+  },
+  {
+    "name": "SP_MIDCAP_400_IJH",
+    "raw_ticker": "^MID",
+    "etfs": ["IJH"],
+    "holdings_source": "ishares:ijh"
+  }
+]

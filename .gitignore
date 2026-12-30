@@ -1,0 +1,9 @@
+venv/
+
+venv/
+.venv/
+.vscode/
+__pycache__/
+*.pyc
+*storage_state*.json
+test_tmp/

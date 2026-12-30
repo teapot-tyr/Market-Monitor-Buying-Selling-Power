@@ -1,0 +1,162 @@
+[
+  {
+    "underlying": "SPX",
+    "asset_type": "equity",
+    "sub_group": "us_index",
+    "standard_roots": ["SPX", "SPXW"],
+    "multiplier": 100,
+    "notes": "S&P 500 index options (AM-settled SPX + PM-settled SPXW combined)"
+  },
+  {
+    "underlying": "SPY",
+    "asset_type": "equity",
+    "sub_group": "us_broad_etf",
+    "standard_roots": ["SPY"],
+    "multiplier": 100,
+    "notes": "SPDR S&P 500 ETF Trust options"
+  },
+  {
+    "underlying": "NDX",
+    "asset_type": "equity",
+    "sub_group": "us_index",
+    "standard_roots": ["NDX", "NDXP"],
+    "multiplier": 100,
+    "notes": "Nasdaq-100 index options (AM-settled NDX + PM-settled NDXP combined)"
+  },
+  {
+    "underlying": "QQQ",
+    "asset_type": "equity",
+    "sub_group": "us_broad_etf",
+    "standard_roots": ["QQQ"],
+    "multiplier": 100,
+    "notes": "Invesco QQQ Trust options"
+  },
+  {
+    "underlying": "RUT",
+    "asset_type": "equity",
+    "sub_group": "us_index",
+    "standard_roots": ["RUT", "RUTW"],
+    "multiplier": 100,
+    "notes": "Russell 2000 index options (AM-settled RUT + PM-settled RUTW combined)"
+  },
+  {
+    "underlying": "IWM",
+    "asset_type": "equity",
+    "sub_group": "us_broad_etf",
+    "standard_roots": ["IWM"],
+    "multiplier": 100,
+    "notes": "iShares Russell 2000 ETF options"
+  },
+  {
+    "underlying": "EEM",
+    "asset_type": "equity",
+    "sub_group": "intl_etf",
+    "standard_roots": ["EEM"],
+    "multiplier": 100,
+    "notes": "iShares MSCI Emerging Markets ETF options"
+  },
+  {
+    "underlying": "EFA",
+    "asset_type": "equity",
+    "sub_group": "intl_etf",
+    "standard_roots": ["EFA"],
+    "multiplier": 100,
+    "notes": "iShares MSCI EAFE ETF options"
+  },
+  {
+    "underlying": "SMH",
+    "asset_type": "equity",
+    "sub_group": "sector_etf",
+    "standard_roots": ["SMH"],
+    "multiplier": 100,
+    "notes": "VanEck Semiconductor ETF options"
+  },
+  {
+    "underlying": "XLF",
+    "asset_type": "equity",
+    "sub_group": "sector_etf",
+    "standard_roots": ["XLF"],
+    "multiplier": 100,
+    "notes": "Financial Select Sector SPDR Fund options"
+  },
+  {
+    "underlying": "XLE",
+    "asset_type": "equity",
+    "sub_group": "sector_etf",
+    "standard_roots": ["XLE"],
+    "multiplier": 100,
+    "notes": "Energy Select Sector SPDR Fund options"
+  },
+  {
+    "underlying": "TQQQ",
+    "asset_type": "equity",
+    "sub_group": "leveraged_etf",
+    "standard_roots": ["TQQQ"],
+    "multiplier": 100,
+    "notes": "ProShares UltraPro QQQ (3x) ETF options"
+  },
+  {
+    "underlying": "SOXL",
+    "asset_type": "equity",
+    "sub_group": "leveraged_etf",
+    "standard_roots": ["SOXL"],
+    "multiplier": 100,
+    "notes": "Direxion Daily Semiconductor Bull 3x ETF options"
+  },
+  {
+    "underlying": "VIX",
+    "asset_type": "vol",
+    "sub_group": "volatility_index",
+    "standard_roots": ["VIX", "VIXW"],
+    "multiplier": 100,
+    "notes": "Cboe Volatility Index options (monthly VIX + weekly VIXW combined)"
+  },
+  {
+    "underlying": "TLT",
+    "asset_type": "treasury",
+    "sub_group": "long_duration",
+    "standard_roots": ["TLT"],
+    "multiplier": 100,
+    "notes": "iShares 20+ Year Treasury Bond ETF options"
+  },
+  {
+    "underlying": "IEF",
+    "asset_type": "treasury",
+    "sub_group": "intermediate_duration",
+    "standard_roots": ["IEF"],
+    "multiplier": 100,
+    "notes": "iShares 7-10 Year Treasury Bond ETF options"
+  },
+  {
+    "underlying": "LQD",
+    "asset_type": "ig",
+    "sub_group": "ig_credit",
+    "standard_roots": ["LQD"],
+    "multiplier": 100,
+    "notes": "iShares iBoxx $ Investment Grade Corporate Bond ETF options"
+  },
+  {
+    "underlying": "HYG",
+    "asset_type": "hy",
+    "sub_group": "hy_credit",
+    "standard_roots": ["HYG"],
+    "multiplier": 100,
+    "notes": "iShares iBoxx $ High Yield Corporate Bond ETF options"
+  },
+  {
+    "underlying": "GLD",
+    "asset_type": "commodity",
+    "sub_group": "precious_metals",
+    "standard_roots": ["GLD"],
+    "multiplier": 100,
+    "notes": "SPDR Gold Shares ETF options"
+  },
+  {
+    "underlying": "USO",
+    "asset_type": "commodity",
+    "sub_group": "energy",
+    "standard_roots": ["USO"],
+    "multiplier": 100,
+    "notes": "United States Oil Fund ETF options"
+  }
+]

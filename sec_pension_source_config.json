@@ -1,0 +1,220 @@
+{
+  "user_agent_app": "PensionRebalancingMonitor/1.0",
+  "contact_email": null,
+  "contact_email_env": "SEC_CONTACT_EMAIL",
+  "submissions_url_template": "https://data.sec.gov/submissions/CIK{cik}.json",
+  "archives_base_url": "https://www.sec.gov/Archives/edgar/data",
+  "min_request_interval_sec": 0.25,
+  "request_timeout": 30,
+  "max_retries": 3,
+  "retry_backoff_sec": 1.0,
+  "max_filings_per_cik": 3,
+  "min_sponsors_per_year": 5,
+  "refresh_after_days": 30,
+  "raw_output_dir": "inputs/data",
+  "raw_allocations_filename": "sec_pension_allocations_raw.csv",
+  "cik_catalog": [
+    {
+      "ticker": "GM",
+      "cik": "0001467858",
+      "name": "General Motors Co"
+    },
+    {
+      "ticker": "F",
+      "cik": "0000037996",
+      "name": "Ford Motor Co"
+    },
+    {
+      "ticker": "IBM",
+      "cik": "0000051143",
+      "name": "International Business Machines Corp"
+    },
+    {
+      "ticker": "T",
+      "cik": "0000732717",
+      "name": "AT&T Inc"
+    },
+    {
+      "ticker": "VZ",
+      "cik": "0000732712",
+      "name": "Verizon Communications Inc"
+    },
+    {
+      "ticker": "BA",
+      "cik": "0000012927",
+      "name": "Boeing Co"
+    },
+    {
+      "ticker": "GE",
+      "cik": "0000040545",
+      "name": "General Electric Co"
+    },
+    {
+      "ticker": "LMT",
+      "cik": "0000936468",
+      "name": "Lockheed Martin Corp"
+    },
+    {
+      "ticker": "RTX",
+      "cik": "0000101829",
+      "name": "RTX Corp"
+    },
+    {
+      "ticker": "HON",
+      "cik": "0000773840",
+      "name": "Honeywell International Inc"
+    },
+    {
+      "ticker": "CVX",
+      "cik": "0000093410",
+      "name": "Chevron Corp"
+    },
+    {
+      "ticker": "FDX",
+      "cik": "0001048911",
+      "name": "FedEx Corp"
+    },
+    {
+      "ticker": "UPS",
+      "cik": "0001090727",
+      "name": "United Parcel Service Inc"
+    },
+    {
+      "ticker": "NOC",
+      "cik": "0001133421",
+      "name": "Northrop Grumman Corp"
+    },
+    {
+      "ticker": "GD",
+      "cik": "0000040533",
+      "name": "General Dynamics Corp"
+    },
+    {
+      "ticker": "CAT",
+      "cik": "0000018230",
+      "name": "Caterpillar Inc"
+    },
+    {
+      "ticker": "DE",
+      "cik": "0000315189",
+      "name": "Deere & Co"
+    },
+    {
+      "ticker": "MMM",
+      "cik": "0000066740",
+      "name": "3M Co"
+    },
+    {
+      "ticker": "PFE",
+      "cik": "0000078003",
+      "name": "Pfizer Inc"
+    }
+  ],
+  "us_location_members": [
+    "US",
+    "Domestic",
+    "UnitedStates",
+    "UsPlanMember",
+    "USPlanMember",
+    "USMember"
+  ],
+  "foreign_location_members": [
+    "Foreign",
+    "NonUS",
+    "International",
+    "OutsideUS"
+  ],
+  "opeb_plan_members": [
+    "OtherPostretirement",
+    "OPEB",
+    "PostretirementBenefit"
+  ],
+  "pension_plan_members": [
+    "PensionPlansDefinedBenefit",
+    "PensionPlan",
+    "DefinedBenefit"
+  ],
+  "asset_member_patterns": {
+    "alternatives": [
+      "PrivateEquity",
+      "PrivateDebt",
+      "PrivateCredit",
+      "RealEstate",
+      "RealAsset",
+      "HedgeFund",
+      "AbsoluteReturn",
+      "Alternative",
+      "Infrastructure",
+      "Commodit",
+      "LimitedPartnership",
+      "OtherInvestment",
+      "OtherPensionInvestment",
+      "InsuranceContract",
+      "Derivative",
+      "ReturnSeeking",
+      "OtherMember$",
+      "InvestmentFunds",
+      "Commingled",
+      "MultiAsset"
+    ],
+    "cash": [
+      "CashAndCashEquivalent",
+      "CashEquivalent",
+      "ShortTermInvestment",
+      "MoneyMarket",
+      "CashMember$",
+      "Currency"
+    ],
+    "equity_intl": [
+      "InternationalEquit",
+      "NonUSEquit",
+      "ForeignEquit",
+      "GlobalEquit",
+      "EmergingMarket.*Equit",
+      "Developed.*Equit"
+    ],
+    "equity_domestic": [
+      "DomesticEquit",
+      "USEquit",
+      "USStock",
+      "LargeCap",
+      "MidCap",
+      "SmallCap"
+    ],
+    "equity_total": [
+      "EquitySecurit",
+      "EquitiesMember",
+      "EquityMember",
+      "CommonAndPreferred",
+      "PublicEquit",
+      "EquityFund",
+      "Stock"
+    ],
+    "bond_treasury": [
+      "Treasury",
+      "Sovereign",
+      "Government.*Debt",
+      "Government.*Bond",
+      "USGovernment",
+      "GovernmentAndAgency",
+      "TIPS"
+    ],
+    "bond_corporate": [
+      "Corporate.*Bond",
+      "Corporate.*Debt",
+      "Credit",
+      "HighYield",
+      "InvestmentGrade",
+      "LongDurationCorporate"
+    ],
+    "bond_total": [
+      "DebtSecurit",
+      "FixedIncome",
+      "Bond",
+      "DebtMember",
+      "LiabilityDriven",
+      "MortgageBacked",
+      "AssetBacked"
+    ]
+  }
+}

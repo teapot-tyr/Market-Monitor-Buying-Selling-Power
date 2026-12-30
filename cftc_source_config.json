@@ -1,0 +1,12 @@
+{
+  "base_url": "https://publicreporting.cftc.gov/resource",
+  "tff_dataset_id": "gpe5-46if",
+  "disaggregated_dataset_id": "72hh-3qpy",
+  "page_size": 50000,
+  "request_timeout": 30,
+  "max_retries": 3,
+  "retry_backoff_cap_sec": 5.0,
+  "user_agent": "Mozilla/5.0 (compatible; CFTCCOTMonitor/1.0)",
+  "raw_output_dir": "inputs/data",
+  "raw_filename_template": "cftc_{report_type}_raw.csv"
+}
