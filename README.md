@@ -7,7 +7,8 @@ For complete **field-name descriptions, data-source mappings, ticker/contract un
 ---
 
 ## Project Structure
-
+```text
+repo/
 ├── main.py                              # Orchestrator only (parses config & delegates .run())
 ├── config_parser.py                     # JSON pipeline config parser & typed module configs
 ├── updating_utils.py                    # Shared incremental merge & persistence helpers
@@ -58,6 +59,6 @@ For complete **field-name descriptions, data-source mappings, ticker/contract un
 │
 ├── inputs/data/                         # Raw cached source CSVs managed by data-pull tools
 └── outputs/                             # Derived monitor CSVs, Parquet stores, archives & logs
-
+```
 
 ---
