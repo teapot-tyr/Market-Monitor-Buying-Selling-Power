@@ -50,6 +50,8 @@ DAILY_SUMMARY_COLUMNS = [
     "put_wall_strike",
     "put_wall_oi",
     "put_wall_notional",
+    "max_pain_strike",
+    "max_pain_payout",
     "prev_date",
     "call_d_oi",
     "put_d_oi",
@@ -75,6 +77,8 @@ EXPIRATION_SUMMARY_COLUMNS = [
     "put_call_oi_ratio",
     "call_oi_wavg_strike",
     "put_oi_wavg_strike",
+    "max_pain_strike",
+    "max_pain_payout",
 ]
 
 
@@ -122,6 +126,39 @@ def _compute_strike_weighted_metrics(
         "call_oi_wavg_strike": _safe_ratio(call_strike_sum, call_oi),
         "put_oi_wavg_strike": _safe_ratio(put_strike_sum, put_oi),
     }
+
+
+def _compute_max_pain(
+    by_strike: pd.DataFrame,
+    multiplier: float,
+) -> Tuple[float, float]:
+    """
+    Compute Max Pain strike and minimum total intrinsic payout via the exact slope-crossing rule.
+
+    Since total intrinsic payout Pain(S) is continuous, piecewise-linear, and convex in S,
+    its slope on (S_k, S_{k+1}) is M * [sum_{i<=k}(C_i + P_i) - P_total]. The global minimum
+    is reached at the first active strike where cumulative total OI >= total put OI (exact
+    integer comparison; deterministic smallest-strike tie-break on flat zero-slope segments).
+    """
+    if by_strike is None or by_strike.empty:
+        return float("nan"), float("nan")
+
+    active = by_strike.loc[(by_strike["call_oi"] + by_strike["put_oi"]) > 0].sort_values("strike")
+    if active.empty:
+        return float("nan"), float("nan")
+
+    strikes = active["strike"].to_numpy(dtype=float)
+    calls = active["call_oi"].to_numpy(dtype=np.int64)
+    puts = active["put_oi"].to_numpy(dtype=np.int64)
+
+    total_put = int(puts.sum())
+    cum_total = np.cumsum(calls + puts)
+    idx = int(np.searchsorted(cum_total, total_put, side="left"))
+
+    s_star = float(strikes[idx])
+    call_payout = float(np.maximum(s_star - strikes, 0.0).dot(calls))
+    put_payout = float(np.maximum(strikes - s_star, 0.0).dot(puts))
+    return s_star, (call_payout + put_payout) * multiplier
 
 
 def _filter_standard_roots(
@@ -191,6 +228,8 @@ def compute_snapshot_summaries(
             put_wall_strike = float("nan")
             put_wall_notional = float("nan")
 
+        max_pain_strike, max_pain_payout = _compute_max_pain(by_strike, spec.multiplier)
+
         daily_rows.append(
             {
                 "Date": date_str,
@@ -206,6 +245,8 @@ def compute_snapshot_summaries(
                 "put_wall_strike": put_wall_strike,
                 "put_wall_oi": put_wall_oi,
                 "put_wall_notional": put_wall_notional,
+                "max_pain_strike": max_pain_strike,
+                "max_pain_payout": max_pain_payout,
                 "prev_date": "",
                 "call_d_oi": np.nan,
                 "put_d_oi": np.nan,
@@ -219,6 +260,13 @@ def compute_snapshot_summaries(
             exp_dt = dt.date.fromisoformat(str(exp_str))
             exp_roots = "|".join(sorted(exp_df["product_symbol"].unique()))
             exp_metrics = _compute_strike_weighted_metrics(exp_df, spec.multiplier)
+            exp_by_strike = (
+                exp_df.groupby("strike", as_index=False)[["call_oi", "put_oi"]]
+                .sum()
+                .sort_values("strike")
+                .reset_index(drop=True)
+            )
+            exp_mp_strike, exp_mp_payout = _compute_max_pain(exp_by_strike, spec.multiplier)
             exp_rows.append(
                 {
                     "Date": date_str,
@@ -230,6 +278,8 @@ def compute_snapshot_summaries(
                     "roots_included": exp_roots,
                     "multiplier": spec.multiplier,
                     **exp_metrics,
+                    "max_pain_strike": exp_mp_strike,
+                    "max_pain_payout": exp_mp_payout,
                 }
             )
 
