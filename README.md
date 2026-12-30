@@ -2,7 +2,7 @@
 
 Daily multi-frequency market structure, fund flow, positioning, household liquidity/leverage, macro credit, and news-sentiment monitor orchestrated by [`main.py`](main.py). Each sub-module manages its own incremental updates via [`updating_utils.py`](updating_utils.py) without overwriting existing history, separates raw data pulls (`inputs/data/`) from derived indicators (`outputs/`), and loads static catalogs and endpoints from external JSON configs.
 
-For complete **field-name descriptions, data-source mappings, ticker/contract universes, and readable formulas**, see [`methodology.docx`](methodology.docx). Run the pipeline via `python main.py --config pipeline_config.json` (or target a single block with `--block <name>`).
+For complete **field-name descriptions, data-source mappings, ticker/contract universes, and readable formulas**, see [`methodology.pdf`](methodology.pdf). Run the pipeline via `python main.py --config pipeline_config.json` (or target a single block with `--block <name>`).
 
 ---
 
