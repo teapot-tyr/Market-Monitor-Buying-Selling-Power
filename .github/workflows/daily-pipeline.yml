@@ -71,6 +71,7 @@ jobs:
       - name: Run main.py (skip ici_fund_flows on GitHub Actions)
         if: steps.check_time.outputs.should_run == 'true'
         env:
+          TZ: America/New_York
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           SEC_CONTACT_EMAIL: ${{ secrets.SEC_CONTACT_EMAIL }}
