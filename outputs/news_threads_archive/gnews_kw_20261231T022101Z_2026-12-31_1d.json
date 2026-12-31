@@ -1,0 +1,40 @@
+{
+  "archived_at": "20261231T022101Z",
+  "source": "google_news_search",
+  "short_name": "gnews_kw",
+  "kind": "news",
+  "start_date": "2026-12-31",
+  "end_date": "2026-12-31",
+  "period": "1d",
+  "total_records": 1,
+  "records": [
+    {
+      "Date": "2026-12-31",
+      "published_at": "2026-12-31T01:20:00+00:00",
+      "source": "google_news_search",
+      "pull_method": "keyword",
+      "kind": "news",
+      "record_type": "news_article",
+      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQU1ZzdFdFOXRCbjFFVXN3bUxCS28xQ3VGNlp6eTVxamZOcmc5RkNyeXlDTnFLMk16V29FN1lPWmdocUs4SmhKMHpLdDBKci1NdWZIRzZtQzFIZHZ5cFN0S011amN6eXU4NkVGRXNuUnJEVTlhWnYzeVI0T3FibXNiTEU2c0pycmhtdG95aml4WnNrQ1JvUzRLR3F3RUJTMHJXRUtMS2FDQ2o2bnVtcEFGYjVEUHRpLVU?oc=5",
+      "seed_url": "https://news.google.com/rss/search?q=margin+debt&hl=en-US&gl=US&ceid=US:en",
+      "title": "Prediction: A $1.5 Trillion Bubble Will Burst in 2027 and Bring President Donald Trump's Bull Market to a Screeching Halt - Nasdaq",
+      "author": null,
+      "thread_id": null,
+      "comment_id": null,
+      "parent_id": null,
+      "reply_depth": 0,
+      "score": null,
+      "upvotes": null,
+      "comment_count": null,
+      "section_tag": null,
+      "snippet": "Prediction: A $1.5 Trillion Bubble Will Burst in 2027 and Bring President Donald Trump's Bull Market to a Screeching Halt &nbsp;&nbsp; Nasdaq",
+      "content": " Prediction: A $1.5 Trillion Bubble Will Burst in 2027 and Bring President Donald Trump's Bull Market to a Screeching Halt &nbsp;&nbsp; Nasdaq ",
+      "matched_keywords": [],
+      "success": true,
+      "error": null,
+      "crawled_at": "2026-12-31T02:20:58.098440+00:00",
+      "item_hash": "7838576e1cecf7b167505f97f26268153db5eafaae2bfcb36d634a1132172a9e",
+      "first_seen_date": "2026-12-31"
+    }
+  ]
+}
