@@ -13,7 +13,7 @@ import pandas as pd
 import requests
 
 
-DEFAULT_PPD_SOURCE_CONFIG_PATH = "ppd_source_config.json"
+DEFAULT_PPD_SOURCE_CONFIG_PATH = "data_source_tool/ppd_source_config.json"
 CANONICAL_PPD_BUCKETS = (
     "equity_domestic",
     "equity_intl",
@@ -59,9 +59,17 @@ def load_ppd_source_config(
             raise FileNotFoundError(f"PPD source config not found: {p}")
         resolved_path = p
     else:
-        default_p = Path(DEFAULT_PPD_SOURCE_CONFIG_PATH)
-        if default_p.is_file():
-            resolved_path = default_p
+        resolved_path = next(
+            (
+                p
+                for p in (
+                    Path(DEFAULT_PPD_SOURCE_CONFIG_PATH),
+                    Path(__file__).resolve().parent / "ppd_source_config.json",
+                )
+                if p.is_file()
+            ),
+            None,
+        )
 
     if resolved_path is not None:
         with resolved_path.open("r", encoding="utf-8") as fh:

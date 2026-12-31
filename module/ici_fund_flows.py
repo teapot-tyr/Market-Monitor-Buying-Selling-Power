@@ -8,9 +8,9 @@ from typing import Dict, List, Optional
 import numpy as np
 import pandas as pd
 
-from ici_data_source import ICIDataSource, load_ici_source_config
-from math_tools import rolling_zscore, safe_ratio
-from updating_utils import (
+from data_source_tool.ici_data_source import ICIDataSource, load_ici_source_config
+from util.math_tools import rolling_zscore, safe_ratio
+from util.updating_utils import (
     align_blocks_to_index,
     compute_fetch_window,
     effective_end_date,
@@ -34,7 +34,7 @@ class ICIFundFlowsConfig:
     z_min_periods_floor: int = 4
     ici_ma_window: int = 4
     ici_ma_min_periods: int = 2
-    ici_config_path: Optional[str] = "ici_source_config.json"
+    ici_config_path: Optional[str] = "data_source_tool/ici_source_config.json"
 
 
 class ICIFundFlowsMonitor:

@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 import numpy as np
 import pandas as pd
 
-from occ_data_source import (
+from data_source_tool.occ_data_source import (
     DEFAULT_OCC_OPTION_MAPPING_PATH,
     DEFAULT_OCC_SOURCE_CONFIG_PATH,
     OCCDataPull,
@@ -17,7 +17,7 @@ from occ_data_source import (
     load_occ_option_mapping,
     load_occ_source_config,
 )
-from updating_utils import (
+from util.updating_utils import (
     UpdatePlan,
     merge_and_write_long_csv,
     parse_iso_date,

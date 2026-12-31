@@ -7,9 +7,9 @@ from typing import Dict, Optional
 
 import pandas as pd
 
-from finra_data_source import FINRADataSource, load_finra_source_config
-from math_tools import pct_return, safe_ratio
-from updating_utils import (
+from data_source_tool.finra_data_source import FINRADataSource, load_finra_source_config
+from util.math_tools import pct_return, safe_ratio
+from util.updating_utils import (
     align_blocks_to_index,
     plan_output,
     save_or_load_date_csv,
@@ -24,7 +24,7 @@ class FINRAMarginConfig:
     end_date: Optional[str] = None
     previous_output_path: Optional[str] = None
     output_path: str = str(Path("outputs") / "finra_monthly_margin_and_cash.csv")
-    finra_config_path: Optional[str] = "finra_source_config.json"
+    finra_config_path: Optional[str] = "data_source_tool/finra_source_config.json"
 
 
 class FINRAMarginMonitor:

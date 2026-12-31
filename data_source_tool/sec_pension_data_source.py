@@ -15,7 +15,7 @@ import pandas as pd
 import requests
 
 
-DEFAULT_SEC_PENSION_SOURCE_CONFIG_PATH = "sec_pension_source_config.json"
+DEFAULT_SEC_PENSION_SOURCE_CONFIG_PATH = "data_source_tool/sec_pension_source_config.json"
 CANONICAL_SEC_BUCKETS = (
     "equity_domestic",
     "equity_intl",
@@ -83,9 +83,17 @@ def load_sec_pension_source_config(
             raise FileNotFoundError(f"SEC pension source config not found: {p}")
         resolved_path = p
     else:
-        default_p = Path(DEFAULT_SEC_PENSION_SOURCE_CONFIG_PATH)
-        if default_p.is_file():
-            resolved_path = default_p
+        resolved_path = next(
+            (
+                p
+                for p in (
+                    Path(DEFAULT_SEC_PENSION_SOURCE_CONFIG_PATH),
+                    Path(__file__).resolve().parent / "sec_pension_source_config.json",
+                )
+                if p.is_file()
+            ),
+            None,
+        )
 
     if resolved_path is not None:
         with resolved_path.open("r", encoding="utf-8") as fh:

@@ -14,7 +14,7 @@ import pandas as pd
 import requests
 
 
-DEFAULT_HOLDINGS_SOURCE_CONFIG_PATH = "holdings_source_config.json"
+DEFAULT_HOLDINGS_SOURCE_CONFIG_PATH = "data_source_tool/holdings_source_config.json"
 
 DEFAULT_USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -97,6 +97,8 @@ def load_index_mapping(
     candidates = [raw_path]
     if config_dir is not None and not raw_path.is_absolute():
         candidates.append(config_dir / raw_path)
+    if not raw_path.is_absolute():
+        candidates.append(Path(__file__).resolve().parent / raw_path)
 
     resolved = next((p for p in candidates if p.is_file()), None)
     if resolved is None:
@@ -120,9 +122,17 @@ def load_holdings_source_config(
             raise FileNotFoundError(f"Holdings source config not found: {p}")
         resolved_path = p
     else:
-        default_p = Path(DEFAULT_HOLDINGS_SOURCE_CONFIG_PATH)
-        if default_p.is_file():
-            resolved_path = default_p
+        resolved_path = next(
+            (
+                p
+                for p in (
+                    Path(DEFAULT_HOLDINGS_SOURCE_CONFIG_PATH),
+                    Path(__file__).resolve().parent / "holdings_source_config.json",
+                )
+                if p.is_file()
+            ),
+            None,
+        )
 
     if resolved_path is not None:
         with resolved_path.open("r", encoding="utf-8") as fh:

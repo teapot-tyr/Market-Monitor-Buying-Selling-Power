@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import pandas as pd
 
-from math_tools import (
+from util.math_tools import (
     dollar_volume,
     pct_return,
     realized_volatility,
@@ -16,14 +16,14 @@ from math_tools import (
     rolling_zscore,
     safe_ratio,
 )
-from updating_utils import (
+from util.updating_utils import (
     compute_fetch_window,
     filter_long_df_by_date_col,
     merge_and_write_long_csv,
     plan_output,
     save_or_load_date_csv,
 )
-from yfinance_data_source import (
+from data_source_tool.yfinance_data_source import (
     ETFSpec,
     YFinanceDataSource,
     is_non_etf_market_symbol,
@@ -53,8 +53,8 @@ class ETFMarketDailyConfig:
     rvol_window_days: int = 20
     rvol_min_periods: int = 10
     trading_days_per_year: int = 252
-    yfinance_config_path: Optional[str] = "yfinance_source_config.json"
-    etf_mapping_path: Optional[str] = "etf_mapping.json"
+    yfinance_config_path: Optional[str] = "data_source_tool/yfinance_source_config.json"
+    etf_mapping_path: Optional[str] = "data_source_tool/etf_mapping.json"
     etf_specs: Tuple[ETFSpec, ...] = ()
 
     def resolved_etf_specs(self) -> Tuple[ETFSpec, ...]:

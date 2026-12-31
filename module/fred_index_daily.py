@@ -8,8 +8,8 @@ from typing import Dict, List, Optional
 
 import pandas as pd
 
-from fed_data_source import FedDataSource, load_fed_source_config
-from math_tools import (
+from data_source_tool.fed_data_source import FedDataSource, load_fed_source_config
+from util.math_tools import (
     align_to_business_days,
     net_liquidity_balance,
     pct_return,
@@ -19,7 +19,7 @@ from math_tools import (
     safe_ratio,
     safe_spread,
 )
-from updating_utils import (
+from util.updating_utils import (
     align_blocks_to_index,
     compute_fetch_window,
     effective_end_date,
@@ -44,7 +44,7 @@ class FREDIndexDailyConfig:
     ret_window_days: int = 5
     rvol_window_days: int = 20
     trading_days_per_year: int = 252
-    fed_config_path: Optional[str] = "fed_source_config.json"
+    fed_config_path: Optional[str] = "data_source_tool/fed_source_config.json"
     vol_tickers: List[str] = field(default_factory=list)
     rates_tickers: List[str] = field(default_factory=list)
     equity_tickers: List[str] = field(default_factory=list)

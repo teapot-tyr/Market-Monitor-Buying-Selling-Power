@@ -7,15 +7,15 @@ from typing import Dict, Optional
 
 import pandas as pd
 
-from fed_data_source import FedDataSource, load_fed_source_config
-from math_tools import (
+from data_source_tool.fed_data_source import FedDataSource, load_fed_source_config
+from util.math_tools import (
     align_to_business_days,
     batch_safe_ratios,
     native_diff,
     native_pct_change,
     rolling_zscore,
 )
-from updating_utils import (
+from util.updating_utils import (
     compute_fetch_window,
     effective_end_date,
     plan_output,
@@ -38,7 +38,7 @@ class FREDHouseholdLiquidityConfig:
     z_min_periods_divisor: int = 3
     z_min_periods_floor: int = 4
     fred_slow_diff_periods: int = 4
-    fed_config_path: Optional[str] = "fed_source_config.json"
+    fed_config_path: Optional[str] = "data_source_tool/fed_source_config.json"
 
 
 class FREDHouseholdLiquidityMonitor:

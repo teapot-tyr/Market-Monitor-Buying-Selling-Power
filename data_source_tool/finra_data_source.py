@@ -20,7 +20,7 @@ except ImportError:
     requests = None
 
 
-DEFAULT_FINRA_SOURCE_CONFIG_PATH = "finra_source_config.json"
+DEFAULT_FINRA_SOURCE_CONFIG_PATH = "data_source_tool/finra_source_config.json"
 
 
 @dataclass
@@ -63,9 +63,17 @@ def load_finra_source_config(
             raise FileNotFoundError(f"FINRA source config not found: {p}")
         resolved_path = p
     else:
-        default_p = Path(DEFAULT_FINRA_SOURCE_CONFIG_PATH)
-        if default_p.is_file():
-            resolved_path = default_p
+        resolved_path = next(
+            (
+                p
+                for p in (
+                    Path(DEFAULT_FINRA_SOURCE_CONFIG_PATH),
+                    Path(__file__).resolve().parent / "finra_source_config.json",
+                )
+                if p.is_file()
+            ),
+            None,
+        )
 
     if resolved_path is not None:
         with resolved_path.open("r", encoding="utf-8") as fh:

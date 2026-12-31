@@ -1,0 +1,406 @@
+FRED SERIES REFERENCE & DESCRIPTIONS
+Configured in:
+  1. fed_source_config.json ("fred_series": 56 Fed/Banking/Household series)
+     -> Consumed by modular FRED monitors (`fred_index_daily.py`, `fred_fed_banking_money_supply.py`,
+        `fred_household_liquidity_leverage.py`, `fred_household_investment.py`) via `math_tools.py`:
+        - outputs/fred_daily_liquidity_and_index.csv (RRPONTSYD + net liquidity)
+        - outputs/fred_fed_banking_money_supply.csv (H.4.1 Fed Balance Sheet, H.8 Weekly & Monthly Banking, SLOOS, M2SL)
+        - outputs/fred_household_liquidity_leverage.csv (WRMFNS, DABSHNO, G.19, Mortgages, Liabilities, DSR, PSAVERT, Delinquencies)
+        - outputs/fred_household_investment.csv (Quarterly Z.1 Household Wealth, Equities, Cash & Ratios)
+  2. pipeline_config.json ("fred_index_daily.index_tickers": 23 FRED market/index series)
+     -> Consumed by FREDIndexDailyMonitor (`fred_index_daily.py`) -> `idx_*` in outputs/fred_daily_liquidity_and_index.csv
+Pulled by:     fed_data_source.py (FedDataSource.fetch_fred_series_raw)
+
+Total Series Configured: 79 (56 in fed_source_config.json + 23 in index_tickers)
+
+================================================================================
+PART A. fed_source_config.json ("fred_series" — 56 Macro, Banking & Household Series)
+================================================================================
+
+(See sections 2–4B below)
+
+================================================================================
+2. FEDERAL RESERVE BALANCE SHEET & DOLLAR LIQUIDITY (H.4.1 / NY FED)
+================================================================================
+
+[5] Alias: walcl | FRED ID: WALCL
+    Official Title : Assets: Total Assets: Total Assets (Less Eliminations from Consolidation): Wednesday Level
+    Source Agency  : Board of Governors of the Federal Reserve System (H.4.1)
+    Native Freq    : Weekly (Wednesday level)
+    Units          : Millions of U.S. Dollars (Mil. USD)
+    Description    : Total assets held on the Federal Reserve System consolidated
+                     balance sheet (Treasury securities, MBS, liquidity facilities,
+                     and discount window lending). Expands during QE/liquidity
+                     injections and contracts during QT.
+    Pipeline Use   : Stored as panel column `fred_walcl` (forward-filled onto
+                     business days). Core component of Fed net liquidity:
+                     `fred_net_liquidity_raw = WALCL - WTREGEN - RRPONTSYD`.
+
+[6] Alias: wtregen | FRED ID: WTREGEN
+    Official Title : Liabilities and Capital: Liabilities: Deposits with F.R. Banks, Other Than Reserve Balances: U.S. Treasury, General Account: Wednesday Level
+    Source Agency  : Board of Governors of the Federal Reserve System (H.4.1)
+    Native Freq    : Weekly (Wednesday level)
+    Units          : Millions of U.S. Dollars (Mil. USD)
+    Description    : U.S. Treasury General Account (TGA) balance held at Federal
+                     Reserve Banks (Treasury's operating checking account). Rises in
+                     TGA during tax receipts or net Treasury issuance drain bank
+                     reserves/private liquidity; TGA drawdowns inject liquidity.
+    Pipeline Use   : Stored as panel column `fred_wtregen`. Subtracted in
+                     `fred_net_liquidity_raw = WALCL - WTREGEN - RRPONTSYD`.
+
+[7] Alias: rrpontsyd | FRED ID: RRPONTSYD
+    Official Title : Overnight Reverse Repurchase Agreements: Treasury Securities Sold by the Federal Reserve in the Temporary Open Market Operations
+    Source Agency  : Federal Reserve Bank of New York (NY Fed)
+    Native Freq    : Daily (business days)
+    Units          : Billions of U.S. Dollars (Bil. USD)
+    Description    : Daily dollar volume accepted at the NY Fed Overnight Reverse
+                     Repo (ON RRP) facility, where eligible counterparties—primarily
+                     Money Market Funds, GSEs, and primary dealers—park excess cash
+                     overnight at the Fed against Treasury collateral. Serves both as a
+                     system-wide liquidity drain and a high-frequency proxy for MMF
+                     cash reallocation into/out of private markets & T-bills.
+    Pipeline Use   : Stored as panel column `fred_rrpontsyd`. Subtracted in
+                     `fred_net_liquidity_raw` and differentiated to compute:
+                     - `fred_mmf_proxy_rrp_chg_1d` (1-day change, Bil. USD)
+                     - `fred_mmf_proxy_rrp_chg_5d` (5-day rolling sum, Bil. USD)
+                     - `fred_mmf_proxy_rrp_chg_z` (60d clipped rolling z-score)
+
+================================================================================
+3. MONETARY AGGREGATES & HOUSEHOLD / BANKING CREDIT (H.6, H.8, G.19)
+================================================================================
+
+[8] Alias: m2sl | FRED ID: M2SL
+    Official Title : M2
+    Source Agency  : Board of Governors of the Federal Reserve System (H.6)
+    Native Freq    : Monthly (seasonally adjusted)
+    Units          : Billions of U.S. Dollars (Bil. USD)
+    Description    : Broad U.S. money supply consisting of M1 (currency, demand
+                     deposits, other liquid deposits) plus small-denomination time
+                     deposits and retail money market fund balances.
+    Pipeline Use   : Stored as panel column `fred_m2sl` (forward-filled across
+                     trading days).
+
+[9] Alias: wrmfns | FRED ID: WRMFNS
+    Official Title : Retail Money Market Funds
+    Source Agency  : Board of Governors of the Federal Reserve System (H.6)
+    Native Freq    : Weekly (not seasonally adjusted)
+    Units          : Billions of U.S. Dollars (Bil. USD)
+    Description    : Weekly outstanding balances in U.S. retail money market mutual
+                     funds (funds sold primarily to individual/household investors).
+                     Provides a direct official Federal Reserve weekly gauge of
+                     retail cash accumulation vs. deployment.
+    Pipeline Use   : Stored as panel column `fred_wrmfns`. Differentiated on native
+                     weekly release dates before forward-filling to produce:
+                     - `fred_wrmfns_flow_1w` (1-week change, Bil. USD)
+                     - `fred_wrmfns_flow_4w` (`fred_slow_diff_periods`-week change)
+                     - `fred_wrmfns_flow_z` (12-week clipped rolling z-score)
+
+[10] Alias: h8_bank_deposits | FRED ID: DPSACBW027SBOG
+     Official Title : Deposits, All Commercial Banks
+     Source Agency  : Board of Governors of the Federal Reserve System (H.8)
+     Native Freq    : Weekly (Wednesday, seasonally adjusted)
+     Units          : Billions of U.S. Dollars (Bil. USD)
+     Description    : Aggregate deposit liabilities across all domestically chartered
+                      commercial banks and foreign-related institutions in the U.S.
+                      Captures deposit inflows/outflows (e.g., bank-to-MMF cash
+                      migration and credit-creation deposit expansion).
+     Pipeline Use   : Stored as panel column `fred_h8_bank_deposits`. Differentiated
+                      on native weekly dates for:
+                      - `fred_h8_bank_deposits_chg_1w` (1-week change, Bil. USD)
+                      - `fred_h8_bank_deposits_chg_4w` (`fred_slow_diff_periods`-week change)
+
+[11] Alias: h8_bank_credit | FRED ID: TOTBKCR
+     Official Title : Bank Credit, All Commercial Banks
+     Source Agency  : Board of Governors of the Federal Reserve System (H.8)
+     Native Freq    : Weekly (Wednesday, seasonally adjusted)
+     Units          : Billions of U.S. Dollars (Bil. USD)
+     Description    : Total bank credit held by all U.S. commercial banks, comprising
+                      Treasury/agency securities, other securities, and all loans
+                      and leases (C&I, real estate, consumer, and other loans).
+     Pipeline Use   : Stored as panel column `fred_h8_bank_credit`. Differentiated on
+                      native weekly dates for `_chg_1w` and `_chg_4w`.
+
+2B. ADDITIONAL H.4.1 FED BALANCE SHEET & OMO SERIES (5 Series -> `outputs/fred_fed_banking_money_supply.csv`)
+--------------------------------------------------------------------------------
+- `h41_treasuries`     (`TREAST`,   Weekly Wednesday Level, Mil. USD): U.S. Treasury Securities Held Outright (Fed asset side QE/QT).
+- `h41_mbs`            (`WSHOMCB`,  Weekly Wednesday Level, Mil. USD): Mortgage-Backed Securities Held Outright (Fed asset side QE/QT).
+- `h41_reserves`       (`WRBWFRBL`, Weekly Wednesday Level, Mil. USD): Reserve Balances with Federal Reserve Banks (Fed liability / bank reserves).
+- `h41_repos`          (`WORAL`,    Weekly Wednesday Level, Mil. USD): Repurchase Agreements (Fed open-market repo liquidity operations).
+- `h41_primary_credit` (`WLCFLPCL`, Weekly Wednesday Level, Mil. USD): Loans: Primary Credit (Discount Window borrowing).
+
+3B. ADDITIONAL H.8 COMMERCIAL BANKING (WEEKLY & MONTHLY SA) & SLOOS (23 Series -> `outputs/fred_fed_banking_money_supply.csv`)
+--------------------------------------------------------------------------------
+Weekly H.8 (Seasonally Adjusted, Bil. USD — native `1w` & `4w` changes computed):
+- `h8_bank_cash_assets_w`  (`CASACBW027SBOG`): Cash Assets, All Commercial Banks
+- `h8_loans_leases_w`      (`TOTLL`): Loans and Leases in Bank Credit, All Commercial Banks
+- `h8_securities_w`        (`SBCACBW027SBOG`): Securities in Bank Credit, All Commercial Banks
+- `h8_ci_loans_w`          (`TOTCI`): Commercial and Industrial Loans, All Commercial Banks
+- `h8_real_estate_loans_w` (`RELACBW027SBOG`): Real Estate Loans, All Commercial Banks
+- `h8_consumer_loans_w`    (`CLSACBW027SBOG`): Consumer Loans, All Commercial Banks
+
+Monthly H.8 (Seasonally Adjusted, Bil. USD — native `_mom` % change computed):
+- `h8_bank_deposits_m`     (`DPSACBM027SBOG`): Deposits, All Commercial Banks
+- `h8_bank_credit_m`       (`LOANINV`): Bank Credit, All Commercial Banks
+- `h8_bank_cash_assets_m`  (`CASACBM027SBOG`): Cash Assets, All Commercial Banks
+- `h8_loans_leases_m`      (`LOANS`): Loans and Leases in Bank Credit, All Commercial Banks
+- `h8_securities_m`        (`INVEST`): Securities in Bank Credit, All Commercial Banks
+- `h8_ci_loans_m`          (`BUSLOANS`): Commercial and Industrial Loans, All Commercial Banks
+- `h8_real_estate_loans_m` (`REALLN`): Real Estate Loans, All Commercial Banks
+- `h8_consumer_loans_m`    (`CONSUMER`): Consumer Loans, All Commercial Banks
+
+Derived H.8 Banking Ratios (both `_w` and `_m`):
+- `fred_bank_loan_to_deposit_{w,m}` = `loans_leases / bank_deposits` (funding utilization)
+- `fred_bank_cash_to_deposits_{w,m}` = `bank_cash_assets / bank_deposits` (cash buffer)
+- `fred_bank_securities_share_credit_{w,m}` = `securities / bank_credit`
+
+Quarterly Senior Loan Officer Opinion Survey (SLOOS — %, Seasonally Adjusted):
+- `sloos_willingness_consumer`     (`DRIWCIL`): Net % Reporting Increased Willingness to Make Consumer Installment Loans
+- `sloos_tighten_ci_large`         (`DRTSCILM`): Net % Tightening Standards for C&I Loans to Large & Middle-Market Firms
+- `sloos_tighten_ci_small`         (`DRTSCIS`): Net % Tightening Standards for C&I Loans to Small Firms
+- `sloos_tighten_credit_card`      (`DRTSCLCC`): Net % Tightening Standards for Credit Card Loans
+- `sloos_demand_ci_large`          (`DRSDCILM`): Net % Reporting Stronger Demand for C&I Loans (Large & Middle-Market)
+- `sloos_spreads_ci_large`         (`DRISCFLM`): Net % Increasing Spreads of Loan Rates Over Cost of Funds (Large & Middle-Market)
+- `sloos_tighten_cre_nonfarm`      (`SUBLPDRCSN`): Net % Tightening Standards for CRE Nonfarm Nonresidential Loans
+- `sloos_tighten_cre_construction` (`SUBLPDRCSC`): Net % Tightening Standards for CRE Construction & Land Development Loans
+- `sloos_tighten_mortgage_gse`     (`SUBLPDHMSENQ`): Net % Tightening Standards for GSE-Eligible Mortgage Loans
+
+[12] Alias: totalsl | FRED ID: TOTALSL
+     Official Title : Total Consumer Credit Owned and Securitized
+     Source Agency  : Board of Governors of the Federal Reserve System (G.19)
+     Native Freq    : Monthly (seasonally adjusted)
+     Units          : Millions of U.S. Dollars (Mil. USD)
+     Description    : Total outstanding non-mortgage U.S. consumer credit (both
+                      revolving and non-revolving auto/student/personal loans)
+                      owned by lenders or held in securitized pools.
+     Pipeline Use   : Stored as panel column `fred_totalsl`.
+
+[13] Alias: g19_revolving_credit | FRED ID: REVOLSL
+     Official Title : Revolving Consumer Credit Owned and Securitized
+     Source Agency  : Board of Governors of the Federal Reserve System (G.19)
+     Native Freq    : Monthly (seasonally adjusted)
+     Units          : Millions of U.S. Dollars (Mil. USD)
+     Description    : Revolving U.S. consumer credit (principally credit card
+                      balances and personal unsecured revolving credit lines).
+                      Tracks household short-term borrowing appetite and retail
+                      spending stress/leverage.
+     Pipeline Use   : Stored as panel column `fred_g19_revolving_credit`. Native
+                      monthly percentage change stored as `fred_g19_revolving_mom`.
+
+================================================================================
+4. FINANCIAL ACCOUNTS OF THE UNITED STATES — HOUSEHOLD Z.1 BALANCE SHEET
+================================================================================
+All Financial Accounts (Z.1) series cover U.S. Households and Nonprofit Organizations
+(sector 15), reported quarterly in Millions of U.S. Dollars (Mil. USD).
+
+[14] Alias: hh_net_worth | FRED ID: TNWBSHNO
+     Official Title : Households and Nonprofit Organizations; Net Worth, Level
+     Source Agency  : Board of Governors of the Federal Reserve System (Z.1)
+     Native Freq    : Quarterly
+     Units          : Millions of U.S. Dollars (Mil. USD)
+     Description    : Total assets (financial plus nonfinancial real estate/durables)
+                      minus total liabilities of U.S. households and nonprofits.
+     Pipeline Use   : Stored as panel column `fred_hh_net_worth`.
+
+[15] Alias: hh_real_estate | FRED ID: HNOREMQ027S
+     Official Title : Households and Nonprofit Organizations; Real Estate at Market Value, Level
+     Source Agency  : Board of Governors of the Federal Reserve System (Z.1)
+     Native Freq    : Quarterly
+     Units          : Millions of U.S. Dollars (Mil. USD)
+     Description    : Aggregate market value of owner-occupied and other residential
+                      real estate held by U.S. households and nonprofits.
+     Pipeline Use   : Stored as panel column `fred_hh_real_estate`.
+
+[16] Alias: z1_hh_equities_all | FRED ID: BOGZ1LM153064475Q
+     Official Title : Households and Nonprofit Organizations; Corporate Equities (Directly and Indirectly Held), Market Value Level
+     Source Agency  : Board of Governors of the Federal Reserve System (Z.1)
+     Native Freq    : Quarterly
+     Units          : Millions of U.S. Dollars (Mil. USD)
+     Description    : Total market value of corporate equities held by households and
+                      nonprofits both directly and indirectly via mutual funds,
+                      closed-end funds, ETFs, life insurance, and defined-benefit/
+                      defined-contribution plans. Preferred over narrow directly-held
+                      equity series (BOGZ1FL153064105Q) when tracking full retail
+                      equity exposure.
+     Pipeline Use   : Stored as panel column `fred_z1_hh_equities_all`. Feeds:
+                      - `fred_hh_eq_reval_implied` (with `BOGZ1FU153064475Q`)
+                      - `fred_hh_eq_tx_pct_level`
+                      - `fred_hh_cash_to_equities = DABSHNO / BOGZ1LM153064475Q`
+                      - `fred_hh_equity_share_fin = BOGZ1LM153064475Q / TFAABSHNO`
+
+[17] Alias: z1_hh_equities_all_tx | FRED ID: BOGZ1FU153064475Q
+     Official Title : Households and Nonprofit Organizations; Corporate Equities (Directly and Indirectly Held), Transactions
+     Source Agency  : Board of Governors of the Federal Reserve System (Z.1)
+     Native Freq    : Quarterly (seasonally adjusted annual rate / quarterly flow—as published by FRED Z.1)
+     Units          : Millions of U.S. Dollars (Mil. USD)
+     Description    : Net active transactions (net purchases minus net sales) in
+                      directly and indirectly held corporate equities by households
+                      and nonprofits, separating active flow allocation from pure
+                      market price revaluation.
+     Pipeline Use   : Stored as panel column `fred_z1_hh_equities_all_tx`. Combined with
+                      `BOGZ1LM153064475Q` on native quarterly dates:
+                      - `fred_hh_eq_reval_implied = d(level) - tx`
+                      - `fred_hh_eq_tx_pct_level = tx / level(q-1)`
+
+[18] Alias: z1_hh_deposits_and_mmf | FRED ID: DABSHNO
+     Official Title : Households and Nonprofit Organizations; Total Currency and Deposits Including Money Market Fund Shares, Level
+     Source Agency  : Board of Governors of the Federal Reserve System (Z.1)
+     Native Freq    : Quarterly
+     Units          : Millions of U.S. Dollars (Mil. USD)
+     Description    : Total liquid cash buffer held by households and nonprofits:
+                      currency, checkable deposits, time and savings deposits,
+                      foreign deposits, plus money market fund shares (`MMFSABSHNO`).
+     Pipeline Use   : Stored as panel column `fred_z1_hh_deposits_and_mmf` in both
+                      `outputs/fred_household_investment.csv` and
+                      `outputs/fred_household_liquidity_leverage.csv`. Feeds:
+                      - `fred_hh_liquidity_ratio_fin = DABSHNO / TFAABSHNO`
+                      - `fred_hh_mmf_share_of_cash = MMFSABSHNO / DABSHNO`
+                      - `fred_hh_cash_to_equities = DABSHNO / BOGZ1LM153064475Q`
+                      - `fred_hh_cash_to_revolving_credit = DABSHNO / REVOLSL`
+                      - `fred_hh_cash_to_consumer_credit = DABSHNO / TOTALSL`
+                      - `fred_hh_cash_to_total_debt = DABSHNO / TLBSHNO`
+
+[19] Alias: z1_hh_deposits_mmf_tx | FRED ID: BOGZ1FU154000025Q
+     Official Title : Households and Nonprofit Organizations; Total Currency and Deposits Including Money Market Fund Shares, Transactions
+     Source Agency  : Board of Governors of the Federal Reserve System (Z.1)
+     Native Freq    : Quarterly
+     Units          : Millions of U.S. Dollars (Mil. USD)
+     Description    : Quarterly net transactions into household currency, bank
+                      deposits, and money market fund shares (flow counterpart to
+                      `DABSHNO`).
+     Pipeline Use   : Stored as panel column `fred_z1_hh_deposits_mmf_tx`.
+
+[20] Alias: z1_hh_mmf | FRED ID: MMFSABSHNO
+     Official Title : Households and Nonprofit Organizations; Money Market Fund Shares; Asset, Level
+     Source Agency  : Board of Governors of the Federal Reserve System (Z.1)
+     Native Freq    : Quarterly
+     Units          : Millions of U.S. Dollars (Mil. USD)
+     Description    : Market value of money market fund shares held as financial
+                      assets by U.S. households and nonprofits (the MMF subset
+                      included inside `DABSHNO`).
+     Pipeline Use   : Stored as panel column `fred_z1_hh_mmf`. Used to measure the MMF
+                      share of household liquid cash:
+                      `fred_hh_mmf_share_of_cash = MMFSABSHNO / DABSHNO`.
+
+[21] Alias: z1_hh_fin_assets | FRED ID: TFAABSHNO
+     Official Title : Households and Nonprofit Organizations; Total Financial Assets, Level
+     Source Agency  : Board of Governors of the Federal Reserve System (Z.1)
+     Native Freq    : Quarterly
+     Units          : Millions of U.S. Dollars (Mil. USD)
+     Description    : Aggregate market value of all financial assets held by U.S.
+                      households and nonprofits (deposits, MMFs, debt securities,
+                      equities, mutual funds, pension/insurance reserves, etc.).
+     Pipeline Use   : Stored in `outputs/fred_household_investment.csv` as
+                      `fred_z1_hh_fin_assets`. Denominator for
+                      `fred_hh_liquidity_ratio_fin`, `fred_hh_equity_share_fin`,
+                      and `fred_hh_debt_to_fin_assets` (in `fred_household_liquidity_leverage.csv`).
+
+4B. HOUSEHOLD MORTGAGES, DEBT SERVICE, SAVING & DELINQUENCIES (11 Series -> `outputs/fred_household_liquidity_leverage.csv`)
+--------------------------------------------------------------------------------
+[22] Alias: hh_mortgages | FRED ID: HHMSDODNS
+     Quarterly Z.1 (Mil. USD): Households & Nonprofits One-to-Four-Family Residential Mortgages, Liability Level.
+     Feeds `fred_hh_mortgages`, `fred_hh_mortgages_qoq`, and `fred_hh_mortgage_share_of_debt`.
+
+[23] Alias: hh_total_liabilities | FRED ID: TLBSHNO
+     Quarterly Z.1 (Mil. USD): Households & Nonprofits Total Liabilities, Level.
+     Feeds `fred_hh_total_liabilities`, `fred_hh_liabilities_qoq`, `fred_hh_mortgage_share_of_debt`,
+     `fred_hh_debt_to_net_worth`, and `fred_hh_debt_to_fin_assets`.
+
+[24] Alias: hh_tdsp | FRED ID: TDSP
+     Quarterly (% of DPI, SA): Household Debt Service Payments as a Percent of Disposable Personal Income.
+
+[25] Alias: hh_mdsp | FRED ID: MDSP
+     Quarterly (% of DPI, SA): Mortgage Debt Service Payments as a Percent of Disposable Personal Income.
+
+[26] Alias: hh_cdsp | FRED ID: CDSP
+     Quarterly (% of DPI, SA): Consumer Debt Service Payments as a Percent of Disposable Personal Income.
+
+[27] Alias: mortgage30us | FRED ID: MORTGAGE30US
+     Weekly (%): 30-Year Fixed Rate Mortgage Average in the United States.
+
+[28] Alias: g19_nonrevolving_credit | FRED ID: NONREVSL
+     Monthly G.19 (Mil. USD, SA): Nonrevolving Consumer Credit Owned and Securitized.
+     Feeds `fred_g19_nonrevolving_credit` and `fred_g19_nonrevolving_mom`.
+
+[29] Alias: psavert | FRED ID: PSAVERT
+     Monthly BEA (%): Personal Saving Rate (personal saving as a % of disposable personal income).
+
+[30] Alias: dr_credit_card | FRED ID: DRCCLACBS
+     Quarterly (%, SA): Delinquency Rate on Credit Card Loans, All Commercial Banks.
+
+[31] Alias: dr_mortgage | FRED ID: DRSFRMACBS
+     Quarterly (%, SA): Delinquency Rate on Single-Family Residential Mortgages, All Commercial Banks.
+
+[32] Alias: dr_consumer_loans | FRED ID: DRCLACBS
+     Quarterly (%, SA): Delinquency Rate on Consumer Loans, All Commercial Banks.
+
+================================================================================
+PART B. pipeline_config.json ("fred_index_daily.index_tickers" — 23 Market Indexes)
+================================================================================
+Pulled via `FedDataSource.fetch_fred_series_raw(series_map=...)` inside
+`FREDIndexDailyMonitor.fetch_index_and_vol_signals()` for `outputs/fred_daily_liquidity_and_index.csv`
+only (never used in `etf_market_aggregates_and_spreads.csv`).
+
+5. RATES BENCHMARKS (`index_tickers.rates_tickers`: 6 Series)
+--------------------------------------------------------------------------------
+- `DFF`   (`idx_dff`,   `_chg_1d`, `_chg_5d`): Federal Funds Effective Rate (Daily, %).
+- `IORB`  (`idx_iorb`,  `_chg_1d`, `_chg_5d`): Interest Rate on Reserve Balances (Daily, %).
+- `SOFR`  (`idx_sofr`,  `_chg_1d`, `_chg_5d`): Secured Overnight Financing Rate (Daily, %).
+- `DTB3`  (`idx_dtb3`,  `_chg_1d`, `_chg_5d`): 3-Month Treasury Bill Rate, Discount Basis (Daily, %).
+- `DGS1`  (`idx_dgs1`,  `_chg_1d`, `_chg_5d`): 1-Year Treasury Constant Maturity Yield (Daily, %).
+- `DGS10` (`idx_dgs10`, `_chg_1d`, `_chg_5d`): 10-Year Treasury Constant Maturity Yield (Daily, %).
+  Derived panel spreads: `idx_curve_10y_1y = DGS10 - DGS1`,
+  `idx_spread_10y_sofr = DGS10 - SOFR`, `idx_spread_10y_dff = DGS10 - DFF`,
+  `idx_iorb_minus_dff = IORB - DFF`, `idx_sofr_minus_iorb = SOFR - IORB`,
+  `idx_sofr_minus_dff = SOFR - DFF`,
+  `idx_mmf_proxy_cash_yield_spread_3m_10y = DTB3 - DGS10`.
+
+6. CORPORATE CREDIT INDEXES (`index_tickers.credit_tickers`: 4 Series)
+--------------------------------------------------------------------------------
+- `BAMLCC0A0CMTRIV`    (`idx_bamlcc0a0cmtriv`, `_ret_1d`, `_ret_5d`, `_rvol_20d`, `idx_ig_tr_ret_5d`):
+                       ICE BofA US Corporate (IG) Total Return Index Value (Daily, coupon-inclusive).
+- `BAMLHYH0A0HYM2TRIV` (`idx_bamlhyh0a0hym2triv`, `_ret_1d`, `_ret_5d`, `_rvol_20d`, `idx_hy_tr_ret_5d`):
+                       ICE BofA US High Yield Total Return Index Value (Daily, coupon-inclusive).
+- `BAMLC0A0CM`         (`idx_bamlc0a0cm`, `_chg_1d`, `_chg_5d`):
+                       ICE BofA US Corporate (IG) Option-Adjusted Spread (Daily, %).
+- `BAMLH0A0HYM2`       (`idx_bamlh0a0hym2`, `_chg_1d`, `_chg_5d`):
+                       ICE BofA US High Yield Option-Adjusted Spread (Daily, %).
+  Derived panel spreads: `idx_hy_vs_ig_tr_5d = idx_hy_tr_ret_5d - idx_ig_tr_ret_5d`,
+  `idx_hy_minus_ig_oas = BAMLH0A0HYM2 - BAMLC0A0CM`.
+
+7. EQUITY & VOLATILITY INDEXES (`index_tickers.equity_tickers`, `vol_tickers`: 3 Series)
+--------------------------------------------------------------------------------
+- `SP500`  (`idx_sp500`, `_ret_1d`, `_ret_5d`, `_rvol_20d`):
+           S&P 500 Price Index (Daily, excludes dividends).
+           Feeds cross-asset spread `idx_sp500_vs_ig_tr_5d = idx_sp500_ret_5d - idx_ig_tr_ret_5d`.
+- `VIXCLS` (`idx_vol_vix`, `idx_vol_vix_z`): CBOE 30-day Volatility Index (Daily).
+- `VXVCLS` (`idx_vol_vix3m`): CBOE S&P 500 3-Month Volatility Index (VIX3M, Daily).
+           Derived vol term structure: `idx_vol_term_spread = VXVCLS - VIXCLS`,
+           `idx_vol_ratio = VIXCLS / VXVCLS`, `idx_vol_term_spread_z`.
+
+8. COMMODITY INDEXES (`index_tickers.commodity_tickers`: 6 Series)
+--------------------------------------------------------------------------------
+- `PALLFNFINDEXM` (`idx_pallfnfindexm`, `_ret_1d`, `_ret_5d`, `_rvol_20d`):
+                  IMF Global Price Index of All Commodities (Monthly, 2016 = 100).
+- `DCOILWTICO`    (`idx_dcoilwtico`, `_ret_1d`, `_ret_5d`, `_rvol_20d`):
+                  Crude Oil Prices: West Texas Intermediate (WTI, Daily, USD/barrel, EIA).
+- `DCOILBRENTEU`  (`idx_dcoilbrenteu`, `_ret_1d`, `_ret_5d`, `_rvol_20d`):
+                  Crude Oil Prices: Brent - Europe (Daily, USD/barrel, EIA).
+- `IQ12260`       (`idx_iq12260`, `_ret_1d`, `_ret_5d`, `_rvol_20d`):
+                  Export Price Index (End Use): Nonmonetary Gold (Monthly, BLS; active
+                  FRED gold price benchmark after LBMA/IMF spot gold series retirement).
+- `PCOPPUSDM`     (`idx_pcoppusdm`, `_ret_1d`, `_ret_5d`, `_rvol_20d`):
+                  Global Price of Copper (Monthly, USD/metric ton, IMF).
+- `PSOYBUSDM`     (`idx_psoybusdm`, `_ret_1d`, `_ret_5d`, `_rvol_20d`):
+                  Global Price of Soybeans (Monthly, USD/metric ton, IMF).
+
+9. CURRENCY INDEXES (`index_tickers.currency_tickers`: 4 Series)
+--------------------------------------------------------------------------------
+- `DTWEXAFEGS` (`idx_dtwexafegs`, `_ret_1d`, `_ret_5d`, `_rvol_20d`):
+               Nominal Advanced Foreign Economies U.S. Dollar Index (Daily, Jan 2006 = 100;
+               DXY-equivalent trade-weighted USD against major advanced currencies).
+- `DEXUSEU`    (`idx_dexuseu`, `_ret_1d`, `_ret_5d`, `_rvol_20d`):
+               U.S. Dollars to Euro Spot Exchange Rate (Daily, USD per 1 EUR).
+- `DEXJPUS`    (`idx_dexjpus`, `_ret_1d`, `_ret_5d`, `_rvol_20d`):
+               Japanese Yen to U.S. Dollar Spot Exchange Rate (Daily, JPY per 1 USD).
+- `DEXCHUS`    (`idx_dexchus`, `_ret_1d`, `_ret_5d`, `_rvol_20d`):
+               Chinese Yuan Renminbi to U.S. Dollar Spot Exchange Rate (Daily, CNY per 1 USD).

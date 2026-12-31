@@ -25,8 +25,8 @@
     "etf_aggregates_previous_output_path": "outputs/etf_market_aggregates_and_spreads.csv",
     "etf_aggregates_output_path": "outputs/etf_market_aggregates_and_spreads.csv",
     "warmup_days": 400,
-    "yfinance_config_path": "yfinance_source_config.json",
-    "etf_mapping_path": "etf_mapping.json",
+    "yfinance_config_path": "data_source_tool/yfinance_source_config.json",
+    "etf_mapping_path": "data_source_tool/etf_mapping.json",
     "z_window_daily": 60,
     "z_clip": 3.0,
     "z_min_periods_divisor": 3,
@@ -45,9 +45,9 @@
     "etf_flow_non_cash_previous_output_path": "outputs/etf_est_flow_non_cash.csv",
     "etf_flow_non_cash_output_path": "outputs/etf_est_flow_non_cash.csv",
     "warmup_days": 400,
-    "yfinance_config_path": "yfinance_source_config.json",
-    "holdings_config_path": "holdings_source_config.json",
-    "etf_mapping_path": "etf_mapping.json",
+    "yfinance_config_path": "data_source_tool/yfinance_source_config.json",
+    "holdings_config_path": "data_source_tool/holdings_source_config.json",
+    "etf_mapping_path": "data_source_tool/etf_mapping.json",
     "rule_6c11_sources": {},
     "z_window_daily": 60,
     "z_clip": 3.0,
@@ -62,7 +62,7 @@
     "previous_output_path": "outputs/fred_daily_liquidity_and_index.csv",
     "output_path": "outputs/fred_daily_liquidity_and_index.csv",
     "warmup_days": 400,
-    "fed_config_path": "fed_source_config.json",
+    "fed_config_path": "data_source_tool/fed_source_config.json",
     "z_window_daily": 60,
     "z_clip": 3.0,
     "z_min_periods_divisor": 3,
@@ -116,7 +116,7 @@
     "output_path": "outputs/fred_fed_banking_money_supply.csv",
     "warmup_days": 400,
     "fred_slow_diff_periods": 4,
-    "fed_config_path": "fed_source_config.json"
+    "fed_config_path": "data_source_tool/fed_source_config.json"
   },
   "fred_household_liquidity_leverage": {
     "enabled": true,
@@ -130,7 +130,7 @@
     "z_min_periods_divisor": 3,
     "z_min_periods_floor": 4,
     "fred_slow_diff_periods": 4,
-    "fed_config_path": "fed_source_config.json"
+    "fed_config_path": "data_source_tool/fed_source_config.json"
   },
   "fred_household_investment": {
     "enabled": true,
@@ -139,7 +139,7 @@
     "previous_output_path": "outputs/fred_household_investment.csv",
     "output_path": "outputs/fred_household_investment.csv",
     "warmup_days": 400,
-    "fed_config_path": "fed_source_config.json"
+    "fed_config_path": "data_source_tool/fed_source_config.json"
   },
   "finra_monthly_margin_and_cash": {
     "enabled": true,
@@ -147,7 +147,7 @@
     "end_date": "",
     "previous_output_path": "outputs/finra_monthly_margin_and_cash.csv",
     "output_path": "outputs/finra_monthly_margin_and_cash.csv",
-    "finra_config_path": "finra_source_config.json"
+    "finra_config_path": "data_source_tool/finra_source_config.json"
   },
   "finra_daily_short_sale_volume": {
     "enabled": true,
@@ -160,8 +160,8 @@
     "z_clip": 3.0,
     "z_min_periods_divisor": 3,
     "z_min_periods_floor": 4,
-    "finra_config_path": "finra_source_config.json",
-    "etf_mapping_path": "etf_mapping.json"
+    "finra_config_path": "data_source_tool/finra_source_config.json",
+    "etf_mapping_path": "data_source_tool/etf_mapping.json"
   },
   "ici_fund_flows": {
     "enabled": true,
@@ -176,7 +176,7 @@
     "z_min_periods_floor": 4,
     "ici_ma_window": 4,
     "ici_ma_min_periods": 2,
-    "ici_config_path": "ici_source_config.json"
+    "ici_config_path": "data_source_tool/ici_source_config.json"
   },
   "tradition_rss_news_sentiment": {
     "enabled": true,
@@ -270,9 +270,9 @@
       "proxy_long": "index_proxy_daily_vwap_{interval}.csv",
       "proxy_wide": "index_proxy_daily_vwap_wide_{interval}.csv"
     },
-    "index_mapping_path": "index_mapping.json",
-    "holdings_config_path": "holdings_source_config.json",
-    "yfinance_config_path": "yfinance_source_config.json",
+    "index_mapping_path": "data_source_tool/index_mapping.json",
+    "holdings_config_path": "data_source_tool/holdings_source_config.json",
+    "yfinance_config_path": "data_source_tool/yfinance_source_config.json",
     "intervals": [
       "1d",
       "5m"
@@ -290,7 +290,7 @@
     "output_dir": "outputs",
     "long_output_path": "outputs/cftc_cot_positioning_long.csv",
     "wide_output_path": "outputs/cftc_cot_positioning_wide.csv",
-    "cftc_source_config_path": "cftc_source_config.json",
+    "cftc_source_config_path": "data_source_tool/cftc_source_config.json",
     "report_types": [
       "TFF",
       "Disaggregated"
@@ -299,7 +299,7 @@
     "cot_sentiment_index_rolling_weeks": 156,
     "cot_min_periods": 52,
     "zscore_ddof": 0,
-    "contract_mapping_path": "cftc_contract_mapping.json",
+    "contract_mapping_path": "data_source_tool/cftc_contract_mapping.json",
     "tff_codes": [
       "098662",
       "099741",
@@ -345,7 +345,7 @@
     "output_json_path": "outputs/news_threads_crawl.json",
     "previous_output_csv_path": "outputs/news_threads_crawl.csv",
     "output_csv_path": "outputs/news_threads_crawl.csv",
-    "sources_metadata_path": "news_threads_sources.json",
+    "sources_metadata_path": "data_source_tool/news_threads_sources.json",
     "default_kind": "news",
     "crawl_url_sources": true,
     "keyword_search_enabled": true,
@@ -429,8 +429,8 @@
     "enabled": true,
     "start_date": "2026-12-28",
     "end_date": "",
-    "occ_source_config_path": "occ_source_config.json",
-    "option_mapping_path": "occ_option_mapping.json",
+    "occ_source_config_path": "data_source_tool/occ_source_config.json",
+    "option_mapping_path": "data_source_tool/occ_option_mapping.json",
     "output_dir": "outputs",
     "daily_filename_template": "occ_option_daily_summary_{asset_type}.csv",
     "expiration_filename_template": "occ_option_expiration_summary_{asset_type}.csv",
@@ -474,11 +474,11 @@
       "rebalancing_pressure": "outputs/pension_rebalancing_pressure.csv"
     },
     "warmup_days": 400,
-    "fed_config_path": "fed_source_config.json",
-    "ppd_config_path": "ppd_source_config.json",
-    "sec_pension_config_path": "sec_pension_source_config.json",
-    "yfinance_config_path": "yfinance_source_config.json",
-    "mapping_path": "pension_rebalancing_mapping.json",
+    "fed_config_path": "data_source_tool/fed_source_config.json",
+    "ppd_config_path": "data_source_tool/ppd_source_config.json",
+    "sec_pension_config_path": "data_source_tool/sec_pension_source_config.json",
+    "yfinance_config_path": "data_source_tool/yfinance_source_config.json",
+    "mapping_path": "data_source_tool/pension_rebalancing_mapping.json",
     "benchmark_proxies": {
       "equity_domestic": "SPY",
       "equity_intl": "ACWX",

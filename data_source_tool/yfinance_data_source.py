@@ -15,7 +15,7 @@ except ImportError:
     yf = None
 
 
-DEFAULT_YFINANCE_SOURCE_CONFIG_PATH = "yfinance_source_config.json"
+DEFAULT_YFINANCE_SOURCE_CONFIG_PATH = "data_source_tool/yfinance_source_config.json"
 VALID_CREATION_MODES = {"cash", "non_cash", "index"}
 
 
@@ -71,6 +71,8 @@ def load_etf_mapping(
     candidates = [raw_path]
     if config_dir is not None and not raw_path.is_absolute():
         candidates.append(config_dir / raw_path)
+    if not raw_path.is_absolute():
+        candidates.append(Path(__file__).resolve().parent / raw_path)
 
     resolved = next((p for p in candidates if p.is_file()), None)
     if resolved is None:
@@ -131,9 +133,17 @@ def load_yfinance_source_config(
             raise FileNotFoundError(f"yfinance source config not found: {p}")
         resolved_path = p
     else:
-        default_p = Path(DEFAULT_YFINANCE_SOURCE_CONFIG_PATH)
-        if default_p.is_file():
-            resolved_path = default_p
+        resolved_path = next(
+            (
+                p
+                for p in (
+                    Path(DEFAULT_YFINANCE_SOURCE_CONFIG_PATH),
+                    Path(__file__).resolve().parent / "yfinance_source_config.json",
+                )
+                if p.is_file()
+            ),
+            None,
+        )
 
     if resolved_path is not None:
         with resolved_path.open("r", encoding="utf-8") as fh:

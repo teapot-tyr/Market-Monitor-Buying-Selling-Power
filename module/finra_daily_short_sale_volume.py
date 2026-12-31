@@ -8,16 +8,16 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 import pandas as pd
 
-from finra_data_source import FINRADataSource, load_finra_source_config
-from math_tools import rolling_zscore
-from updating_utils import (
+from data_source_tool.finra_data_source import FINRADataSource, load_finra_source_config
+from util.math_tools import rolling_zscore
+from util.updating_utils import (
     align_blocks_to_index,
     compute_fetch_window,
     effective_end_date,
     plan_output,
     save_or_load_date_csv,
 )
-from yfinance_data_source import ETFSpec, is_non_etf_market_symbol, load_etf_mapping
+from data_source_tool.yfinance_data_source import ETFSpec, is_non_etf_market_symbol, load_etf_mapping
 
 
 @dataclass
@@ -33,8 +33,8 @@ class FINRAShortVolumeConfig:
     z_clip: float = 3.0
     z_min_periods_divisor: int = 3
     z_min_periods_floor: int = 4
-    finra_config_path: Optional[str] = "finra_source_config.json"
-    etf_mapping_path: Optional[str] = "etf_mapping.json"
+    finra_config_path: Optional[str] = "data_source_tool/finra_source_config.json"
+    etf_mapping_path: Optional[str] = "data_source_tool/etf_mapping.json"
     etf_specs: Tuple[ETFSpec, ...] = ()
 
     def resolved_etf_specs(self) -> Tuple[ETFSpec, ...]:

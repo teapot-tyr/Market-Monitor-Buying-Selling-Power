@@ -7,14 +7,14 @@ from typing import Dict, Optional
 
 import pandas as pd
 
-from fed_data_source import FedDataSource, load_fed_source_config
-from math_tools import (
+from data_source_tool.fed_data_source import FedDataSource, load_fed_source_config
+from util.math_tools import (
     align_to_business_days,
     batch_safe_ratios,
     native_diff,
     native_pct_change,
 )
-from updating_utils import (
+from util.updating_utils import (
     compute_fetch_window,
     effective_end_date,
     plan_output,
@@ -33,7 +33,7 @@ class FREDFedBankingConfig:
     output_path: str = str(Path("outputs") / "fred_fed_banking_money_supply.csv")
     warmup_days: int = 400
     fred_slow_diff_periods: int = 4
-    fed_config_path: Optional[str] = "fed_source_config.json"
+    fed_config_path: Optional[str] = "data_source_tool/fed_source_config.json"
 
 
 class FREDFedBankingMonitor:

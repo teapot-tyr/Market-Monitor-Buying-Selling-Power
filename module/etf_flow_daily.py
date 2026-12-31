@@ -7,15 +7,15 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import pandas as pd
 
-from holdings_data_source import HoldingsDataSource, load_holdings_source_config
-from math_tools import rolling_sum, rolling_zscore, signed_dollar_flow
-from updating_utils import (
+from data_source_tool.holdings_data_source import HoldingsDataSource, load_holdings_source_config
+from util.math_tools import rolling_sum, rolling_zscore, signed_dollar_flow
+from util.updating_utils import (
     compute_fetch_window,
     filter_long_df_by_date_col,
     merge_and_write_long_csv,
     plan_output,
 )
-from yfinance_data_source import (
+from data_source_tool.yfinance_data_source import (
     ETFSpec,
     YFinanceDataSource,
     is_non_etf_market_symbol,
@@ -40,9 +40,9 @@ class ETFFlowDailyConfig:
     z_min_periods_divisor: int = 3
     z_min_periods_floor: int = 4
     ret_window_days: int = 5
-    yfinance_config_path: Optional[str] = "yfinance_source_config.json"
-    holdings_config_path: Optional[str] = "holdings_source_config.json"
-    etf_mapping_path: Optional[str] = "etf_mapping.json"
+    yfinance_config_path: Optional[str] = "data_source_tool/yfinance_source_config.json"
+    holdings_config_path: Optional[str] = "data_source_tool/holdings_source_config.json"
+    etf_mapping_path: Optional[str] = "data_source_tool/etf_mapping.json"
     rule_6c11_sources: Dict[str, str] = field(default_factory=dict)
     etf_specs: Tuple[ETFSpec, ...] = ()
 

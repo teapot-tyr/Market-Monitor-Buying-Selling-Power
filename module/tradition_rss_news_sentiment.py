@@ -7,8 +7,8 @@ from typing import Dict, Optional
 
 import pandas as pd
 
-from sentiment_attention_monitor import SentimentAttentionMonitor, SentimentConfig
-from updating_utils import plan_output, save_or_load_date_csv
+from module.sentiment_attention_monitor import SentimentAttentionMonitor, SentimentConfig
+from util.updating_utils import plan_output, save_or_load_date_csv
 
 
 @dataclass

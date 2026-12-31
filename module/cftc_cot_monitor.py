@@ -12,8 +12,8 @@ import numpy as np
 import pandas as pd
 import requests
 
-from cftc_data_pull import CFTCDataPull, load_cftc_source_config
-from updating_utils import (
+from data_source_tool.cftc_data_pull import CFTCDataPull, load_cftc_source_config
+from util.updating_utils import (
     filter_long_df_by_date_col,
     inspect_previous_output,
     resolve_update_window,
@@ -101,6 +101,8 @@ def load_cftc_contract_mapping(
     candidates = [raw_path]
     if config_dir is not None and not raw_path.is_absolute():
         candidates.append(config_dir / raw_path)
+    if not raw_path.is_absolute():
+        candidates.append(Path("data_source_tool") / raw_path)
 
     resolved: Optional[Path] = next((p for p in candidates if p.is_file()), None)
     if resolved is None:
@@ -277,7 +279,7 @@ class CFTCCOTConfig:
     page_size: int = 50000
     request_timeout: int = 30
     max_retries: int = 3
-    cftc_source_config_path: Optional[str] = "cftc_source_config.json"
+    cftc_source_config_path: Optional[str] = "data_source_tool/cftc_source_config.json"
     previous_output_path: Optional[str] = None
     output_dir: str = "outputs"
     long_output_path: Optional[str] = None

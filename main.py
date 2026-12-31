@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 from typing import Any, Callable, Dict, List, Optional
 
-from cftc_cot_monitor import CFTCCOTMonitor
+from module.cftc_cot_monitor import CFTCCOTMonitor
 from config_parser import (
     PipelineConfig,
     parse_pipeline_config,
@@ -23,20 +23,20 @@ from config_parser import (
     to_tradition_rss_sentiment_config,
     to_vwap_config,
 )
-from etf_flow_daily import ETFFlowDailyMonitor
-from etf_market_daily import ETFMarketDailyMonitor
-from finra_daily_short_sale_volume import FINRAShortVolumeMonitor
-from finra_monthly_margin_and_cash import FINRAMarginMonitor
-from fred_fed_banking_money_supply import FREDFedBankingMonitor
-from fred_household_investment import FREDHouseholdInvestmentMonitor
-from fred_household_liquidity_leverage import FREDHouseholdLiquidityMonitor
-from fred_index_daily import FREDIndexDailyMonitor
-from ici_fund_flows import ICIFundFlowsMonitor
-from index_vwap_calculator import IndexVWAPCalculator
-from news_threads_analyzer import NewsThreadsAnalyzer
-from occ_option_positioning import OCCOptionPositioningMonitor
-from pension_rebalancing import PensionRebalancingMonitor
-from tradition_rss_news_sentiment import TraditionRSSSentimentMonitor
+from module.etf_flow_daily import ETFFlowDailyMonitor
+from module.etf_market_daily import ETFMarketDailyMonitor
+from module.finra_daily_short_sale_volume import FINRAShortVolumeMonitor
+from module.finra_monthly_margin_and_cash import FINRAMarginMonitor
+from module.fred_fed_banking_money_supply import FREDFedBankingMonitor
+from module.fred_household_investment import FREDHouseholdInvestmentMonitor
+from module.fred_household_liquidity_leverage import FREDHouseholdLiquidityMonitor
+from module.fred_index_daily import FREDIndexDailyMonitor
+from module.ici_fund_flows import ICIFundFlowsMonitor
+from module.index_vwap_calculator import IndexVWAPCalculator
+from module.news_threads_analyzer import NewsThreadsAnalyzer
+from module.occ_option_positioning import OCCOptionPositioningMonitor
+from module.pension_rebalancing import PensionRebalancingMonitor
+from module.tradition_rss_news_sentiment import TraditionRSSSentimentMonitor
 
 ALL_PIPELINE_BLOCKS = (
     "etf_market_daily",

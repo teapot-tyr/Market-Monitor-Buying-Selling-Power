@@ -19,8 +19,8 @@ except ImportError:  # pragma: no cover
     ZoneInfo = None  # type: ignore[assignment]
 
 
-DEFAULT_OCC_SOURCE_CONFIG_PATH = "occ_source_config.json"
-DEFAULT_OCC_OPTION_MAPPING_PATH = "occ_option_mapping.json"
+DEFAULT_OCC_SOURCE_CONFIG_PATH = "data_source_tool/occ_source_config.json"
+DEFAULT_OCC_OPTION_MAPPING_PATH = "data_source_tool/occ_option_mapping.json"
 
 RAW_SNAPSHOT_COLUMNS = [
     "snapshot_date",
@@ -79,9 +79,17 @@ def load_occ_source_config(
             raise FileNotFoundError(f"OCC source config not found: {p}")
         resolved_path = p
     else:
-        default_p = Path(DEFAULT_OCC_SOURCE_CONFIG_PATH)
-        if default_p.is_file():
-            resolved_path = default_p
+        resolved_path = next(
+            (
+                p
+                for p in (
+                    Path(DEFAULT_OCC_SOURCE_CONFIG_PATH),
+                    Path(__file__).resolve().parent / "occ_source_config.json",
+                )
+                if p.is_file()
+            ),
+            None,
+        )
 
     if resolved_path is not None:
         with resolved_path.open("r", encoding="utf-8") as fh:
@@ -171,6 +179,8 @@ def load_occ_option_mapping(
     candidates = [raw_path]
     if config_dir is not None and not raw_path.is_absolute():
         candidates.append(config_dir / raw_path)
+    if not raw_path.is_absolute():
+        candidates.append(Path(__file__).resolve().parent / raw_path)
 
     resolved: Optional[Path] = next((p for p in candidates if p.is_file()), None)
     if resolved is None:

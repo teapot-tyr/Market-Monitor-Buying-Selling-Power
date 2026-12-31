@@ -6,58 +6,58 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
 
-from cftc_cot_monitor import (
+from module.cftc_cot_monitor import (
     CFTCCOTConfig,
     CFTCContractSpec,
     load_cftc_contract_mapping,
     parse_cftc_contracts,
 )
-from cftc_data_pull import load_cftc_source_config
-from crawl4ai_news_threads_crawler import (
+from data_source_tool.cftc_data_pull import load_cftc_source_config
+from data_source_tool.crawl4ai_news_threads_crawler import (
     VALID_SOURCE_KINDS,
     Crawl4AICrawlerConfig,
     Crawl4AISourceChannelConfig,
     Crawl4AISourceConfig,
 )
-from etf_flow_daily import ETFFlowDailyConfig
-from etf_market_daily import ETFMarketDailyConfig
-from finra_daily_short_sale_volume import FINRAShortVolumeConfig
-from finra_monthly_margin_and_cash import FINRAMarginConfig
-from fred_fed_banking_money_supply import FREDFedBankingConfig
-from fred_household_investment import FREDHouseholdInvestmentConfig
-from fred_household_liquidity_leverage import FREDHouseholdLiquidityConfig
-from fred_index_daily import FREDIndexDailyConfig
-from holdings_data_source import (
+from module.etf_flow_daily import ETFFlowDailyConfig
+from module.etf_market_daily import ETFMarketDailyConfig
+from module.finra_daily_short_sale_volume import FINRAShortVolumeConfig
+from module.finra_monthly_margin_and_cash import FINRAMarginConfig
+from module.fred_fed_banking_money_supply import FREDFedBankingConfig
+from module.fred_household_investment import FREDHouseholdInvestmentConfig
+from module.fred_household_liquidity_leverage import FREDHouseholdLiquidityConfig
+from module.fred_index_daily import FREDIndexDailyConfig
+from data_source_tool.holdings_data_source import (
     DEFAULT_USER_AGENT as DEFAULT_VWAP_USER_AGENT,
     IndexSpec,
     load_holdings_source_config,
     load_index_mapping,
     parse_index_specs,
 )
-from ici_fund_flows import ICIFundFlowsConfig
-from index_vwap_calculator import DEFAULT_VWAP_OUTPUT_FILENAMES, VWAPConfig
-from news_threads_analyzer import NewsThreadsAnalyzerConfig, SentimentModelConfig
-from occ_data_source import (
+from module.ici_fund_flows import ICIFundFlowsConfig
+from module.index_vwap_calculator import DEFAULT_VWAP_OUTPUT_FILENAMES, VWAPConfig
+from module.news_threads_analyzer import NewsThreadsAnalyzerConfig, SentimentModelConfig
+from data_source_tool.occ_data_source import (
     DEFAULT_OCC_OPTION_MAPPING_PATH,
     DEFAULT_OCC_SOURCE_CONFIG_PATH,
     OCCOptionSpec,
     load_occ_option_mapping,
     parse_occ_option_mapping,
 )
-from occ_option_positioning import (
+from module.occ_option_positioning import (
     DEFAULT_DAILY_OUTPUT_TEMPLATE as DEFAULT_OCC_DAILY_OUTPUT_TEMPLATE,
     DEFAULT_EXPIRATION_OUTPUT_TEMPLATE as DEFAULT_OCC_EXPIRATION_OUTPUT_TEMPLATE,
     OCCOptionPositioningConfig,
 )
-from pension_rebalancing import (
+from module.pension_rebalancing import (
     DEFAULT_PENSION_MAPPING_PATH,
     PensionRebalancingConfig,
 )
-from ppd_data_source import DEFAULT_PPD_SOURCE_CONFIG_PATH
-from sec_pension_data_source import DEFAULT_SEC_PENSION_SOURCE_CONFIG_PATH
-from sentiment_attention_monitor import SentimentConfig
-from tradition_rss_news_sentiment import TraditionRSSSentimentConfig
-from yfinance_data_source import (
+from data_source_tool.ppd_data_source import DEFAULT_PPD_SOURCE_CONFIG_PATH
+from data_source_tool.sec_pension_data_source import DEFAULT_SEC_PENSION_SOURCE_CONFIG_PATH
+from module.sentiment_attention_monitor import SentimentConfig
+from module.tradition_rss_news_sentiment import TraditionRSSSentimentConfig
+from data_source_tool.yfinance_data_source import (
     ETFSpec,
     load_etf_mapping,
     load_yfinance_source_config,
@@ -116,8 +116,8 @@ class ETFMarketDailyBlockConfig:
     rvol_window_days: int = 20
     rvol_min_periods: int = 10
     trading_days_per_year: int = 252
-    yfinance_config_path: Optional[str] = "yfinance_source_config.json"
-    etf_mapping_path: Optional[str] = "etf_mapping.json"
+    yfinance_config_path: Optional[str] = "data_source_tool/yfinance_source_config.json"
+    etf_mapping_path: Optional[str] = "data_source_tool/etf_mapping.json"
     etf_specs: Tuple[ETFSpec, ...] = ()
 
 
@@ -138,9 +138,9 @@ class ETFFlowDailyBlockConfig:
     z_min_periods_divisor: int = 3
     z_min_periods_floor: int = 4
     ret_window_days: int = 5
-    yfinance_config_path: Optional[str] = "yfinance_source_config.json"
-    holdings_config_path: Optional[str] = "holdings_source_config.json"
-    etf_mapping_path: Optional[str] = "etf_mapping.json"
+    yfinance_config_path: Optional[str] = "data_source_tool/yfinance_source_config.json"
+    holdings_config_path: Optional[str] = "data_source_tool/holdings_source_config.json"
+    etf_mapping_path: Optional[str] = "data_source_tool/etf_mapping.json"
     etf_specs: Tuple[ETFSpec, ...] = ()
     rule_6c11_sources: Dict[str, str] = field(default_factory=dict)
 
@@ -162,7 +162,7 @@ class FREDIndexDailyBlockConfig:
     ret_window_days: int = 5
     rvol_window_days: int = 20
     trading_days_per_year: int = 252
-    fed_config_path: Optional[str] = "fed_source_config.json"
+    fed_config_path: Optional[str] = "data_source_tool/fed_source_config.json"
     index_tickers: IndexTickersBlockConfig = field(default_factory=IndexTickersBlockConfig)
 
 
@@ -177,7 +177,7 @@ class FREDFedBankingBlockConfig:
     output_path: str = "outputs/fred_fed_banking_money_supply.csv"
     warmup_days: int = 400
     fred_slow_diff_periods: int = 4
-    fed_config_path: Optional[str] = "fed_source_config.json"
+    fed_config_path: Optional[str] = "data_source_tool/fed_source_config.json"
 
 
 @dataclass
@@ -195,7 +195,7 @@ class FREDHouseholdLiquidityBlockConfig:
     z_min_periods_divisor: int = 3
     z_min_periods_floor: int = 4
     fred_slow_diff_periods: int = 4
-    fed_config_path: Optional[str] = "fed_source_config.json"
+    fed_config_path: Optional[str] = "data_source_tool/fed_source_config.json"
 
 
 @dataclass
@@ -208,7 +208,7 @@ class FREDHouseholdInvestmentBlockConfig:
     previous_output_path: Optional[str] = None
     output_path: str = "outputs/fred_household_investment.csv"
     warmup_days: int = 400
-    fed_config_path: Optional[str] = "fed_source_config.json"
+    fed_config_path: Optional[str] = "data_source_tool/fed_source_config.json"
 
 
 @dataclass
@@ -220,7 +220,7 @@ class FINRAMarginBlockConfig:
     end_date: Optional[str] = None
     previous_output_path: Optional[str] = None
     output_path: str = "outputs/finra_monthly_margin_and_cash.csv"
-    finra_config_path: Optional[str] = "finra_source_config.json"
+    finra_config_path: Optional[str] = "data_source_tool/finra_source_config.json"
 
 
 @dataclass
@@ -237,8 +237,8 @@ class FINRAShortVolumeBlockConfig:
     z_clip: float = 3.0
     z_min_periods_divisor: int = 3
     z_min_periods_floor: int = 4
-    finra_config_path: Optional[str] = "finra_source_config.json"
-    etf_mapping_path: Optional[str] = "etf_mapping.json"
+    finra_config_path: Optional[str] = "data_source_tool/finra_source_config.json"
+    etf_mapping_path: Optional[str] = "data_source_tool/etf_mapping.json"
     etf_specs: Tuple[ETFSpec, ...] = ()
 
 
@@ -258,7 +258,7 @@ class ICIFundFlowsBlockConfig:
     z_min_periods_floor: int = 4
     ici_ma_window: int = 4
     ici_ma_min_periods: int = 2
-    ici_config_path: Optional[str] = "ici_source_config.json"
+    ici_config_path: Optional[str] = "data_source_tool/ici_source_config.json"
 
 
 @dataclass
@@ -291,10 +291,10 @@ class IndexVWAPBlockConfig:
     output_filenames: Dict[str, str] = field(
         default_factory=lambda: dict(DEFAULT_VWAP_OUTPUT_FILENAMES)
     )
-    index_mapping_path: Optional[str] = "index_mapping.json"
+    index_mapping_path: Optional[str] = "data_source_tool/index_mapping.json"
     index_specs: Tuple[IndexSpec, ...] = ()
-    holdings_config_path: Optional[str] = "holdings_source_config.json"
-    yfinance_config_path: Optional[str] = "yfinance_source_config.json"
+    holdings_config_path: Optional[str] = "data_source_tool/holdings_source_config.json"
+    yfinance_config_path: Optional[str] = "data_source_tool/yfinance_source_config.json"
     holdings_urls: Dict[str, str] = field(default_factory=dict)
     intervals: Tuple[str, ...] = ("1d", "5m")
     period_daily: str = "60d"
@@ -323,7 +323,7 @@ class CFTCCOTBlockConfig:
     output_dir: str = "outputs"
     long_output_path: str = "outputs/cftc_cot_positioning_long.csv"
     wide_output_path: str = "outputs/cftc_cot_positioning_wide.csv"
-    cftc_source_config_path: Optional[str] = "cftc_source_config.json"
+    cftc_source_config_path: Optional[str] = "data_source_tool/cftc_source_config.json"
     tff_dataset_id: str = "gpe5-46if"
     disaggregated_dataset_id: str = "72hh-3qpy"
     base_url: str = "https://publicreporting.cftc.gov/resource"
@@ -331,7 +331,7 @@ class CFTCCOTBlockConfig:
     include_optional_contracts: bool = True
     tff_codes: Optional[Tuple[str, ...]] = None
     disaggregated_codes: Optional[Tuple[str, ...]] = None
-    contract_mapping_path: Optional[str] = "cftc_contract_mapping.json"
+    contract_mapping_path: Optional[str] = "data_source_tool/cftc_contract_mapping.json"
     contracts: Tuple[CFTCContractSpec, ...] = ()
     cot_sentiment_index_rolling_weeks: int = 156
     cot_min_periods: int = 52
@@ -439,10 +439,10 @@ class PensionRebalancingBlockConfig:
         }
     )
     warmup_days: int = 400
-    fed_config_path: Optional[str] = "fed_source_config.json"
+    fed_config_path: Optional[str] = "data_source_tool/fed_source_config.json"
     ppd_config_path: Optional[str] = DEFAULT_PPD_SOURCE_CONFIG_PATH
     sec_pension_config_path: Optional[str] = DEFAULT_SEC_PENSION_SOURCE_CONFIG_PATH
-    yfinance_config_path: Optional[str] = "yfinance_source_config.json"
+    yfinance_config_path: Optional[str] = "data_source_tool/yfinance_source_config.json"
     mapping_path: Optional[str] = DEFAULT_PENSION_MAPPING_PATH
     benchmark_proxies: Optional[Dict[str, Optional[str]]] = None
     target_weights_override: Optional[Dict[str, Optional[Dict[str, float]]]] = None
@@ -661,15 +661,16 @@ def _resolve_tool_cfg_path(
 ) -> Optional[str]:
     if key in raw:
         val = _coerce_optional_str(raw.get(key))
-        if val is not None and config_dir is not None and not Path(val).is_absolute():
-            rel = config_dir / val
-            if rel.is_file():
-                return str(rel)
+        if val is not None and not Path(val).is_absolute():
+            if config_dir is not None and (config_dir / val).is_file():
+                return str(config_dir / val)
+            if not Path(val).is_file() and (Path("data_source_tool") / val).is_file():
+                return (Path("data_source_tool") / val).as_posix()
         return val
     candidates = [config_dir / default_filename] if config_dir is not None else []
     candidates.append(Path(default_filename))
     found = next((c for c in candidates if c.is_file()), None)
-    return str(found) if found is not None else None
+    return found.as_posix() if found is not None else None
 
 
 def _require_dict_and_dates(
@@ -703,7 +704,9 @@ def _resolve_etf_mapping(
     elif raw_etf_mapping is not None:
         etf_mapping_path = None
     else:
-        etf_mapping_path = _resolve_tool_cfg_path(raw, "etf_mapping_path", "etf_mapping.json", config_dir)
+        etf_mapping_path = _resolve_tool_cfg_path(
+            raw, "etf_mapping_path", "data_source_tool/etf_mapping.json", config_dir
+        )
 
     if raw_etf_mapping is not None:
         etf_specs = parse_etf_mapping(raw_etf_mapping)
@@ -728,7 +731,9 @@ def parse_etf_market_daily_config(
         or agg_prev
         or defaults.etf_aggregates_output_path
     )
-    yf_cfg_path = _resolve_tool_cfg_path(raw, "yfinance_config_path", "yfinance_source_config.json", config_dir)
+    yf_cfg_path = _resolve_tool_cfg_path(
+        raw, "yfinance_config_path", "data_source_tool/yfinance_source_config.json", config_dir
+    )
     etf_mapping_path, etf_specs = _resolve_etf_mapping(raw, config_dir)
     return ETFMarketDailyBlockConfig(
         enabled=enabled,
@@ -767,8 +772,12 @@ def parse_etf_flow_daily_config(
         or non_cash_prev
         or defaults.etf_flow_non_cash_output_path
     )
-    yf_cfg_path = _resolve_tool_cfg_path(raw, "yfinance_config_path", "yfinance_source_config.json", config_dir)
-    holdings_cfg_path = _resolve_tool_cfg_path(raw, "holdings_config_path", "holdings_source_config.json", config_dir)
+    yf_cfg_path = _resolve_tool_cfg_path(
+        raw, "yfinance_config_path", "data_source_tool/yfinance_source_config.json", config_dir
+    )
+    holdings_cfg_path = _resolve_tool_cfg_path(
+        raw, "holdings_config_path", "data_source_tool/holdings_source_config.json", config_dir
+    )
     etf_mapping_path, etf_specs = _resolve_etf_mapping(raw, config_dir)
     raw_6c11 = raw.get("rule_6c11_sources")
     if raw_6c11 is not None and not isinstance(raw_6c11, dict):
@@ -807,7 +816,9 @@ def parse_fred_index_daily_config(
     defaults = FREDIndexDailyConfig()
     raw, enabled, start_str, end_str = _require_dict_and_dates(raw_block, "fred_index_daily", defaults.start_date)
     prev_path, out_path = _resolve_single_io_paths(raw, defaults.output_path)
-    fed_cfg_path = _resolve_tool_cfg_path(raw, "fed_config_path", "fed_source_config.json", config_dir)
+    fed_cfg_path = _resolve_tool_cfg_path(
+        raw, "fed_config_path", "data_source_tool/fed_source_config.json", config_dir
+    )
     idx_cfg = _parse_index_tickers_subblock(raw.get("index_tickers"), raw, defaults, "fred_index_daily")
     return FREDIndexDailyBlockConfig(
         enabled=enabled,
@@ -837,7 +848,9 @@ def parse_fred_fed_banking_config(
         raw_block, "fred_fed_banking_money_supply", defaults.start_date
     )
     prev_path, out_path = _resolve_single_io_paths(raw, defaults.output_path)
-    fed_cfg_path = _resolve_tool_cfg_path(raw, "fed_config_path", "fed_source_config.json", config_dir)
+    fed_cfg_path = _resolve_tool_cfg_path(
+        raw, "fed_config_path", "data_source_tool/fed_source_config.json", config_dir
+    )
     return FREDFedBankingBlockConfig(
         enabled=enabled,
         start_date=start_str,
@@ -859,7 +872,9 @@ def parse_fred_household_liquidity_config(
         raw_block, "fred_household_liquidity_leverage", defaults.start_date
     )
     prev_path, out_path = _resolve_single_io_paths(raw, defaults.output_path)
-    fed_cfg_path = _resolve_tool_cfg_path(raw, "fed_config_path", "fed_source_config.json", config_dir)
+    fed_cfg_path = _resolve_tool_cfg_path(
+        raw, "fed_config_path", "data_source_tool/fed_source_config.json", config_dir
+    )
     return FREDHouseholdLiquidityBlockConfig(
         enabled=enabled,
         start_date=start_str,
@@ -885,7 +900,9 @@ def parse_fred_household_investment_config(
         raw_block, "fred_household_investment", defaults.start_date
     )
     prev_path, out_path = _resolve_single_io_paths(raw, defaults.output_path)
-    fed_cfg_path = _resolve_tool_cfg_path(raw, "fed_config_path", "fed_source_config.json", config_dir)
+    fed_cfg_path = _resolve_tool_cfg_path(
+        raw, "fed_config_path", "data_source_tool/fed_source_config.json", config_dir
+    )
     return FREDHouseholdInvestmentBlockConfig(
         enabled=enabled,
         start_date=start_str,
@@ -906,7 +923,9 @@ def parse_finra_margin_config(
         raw_block, "finra_monthly_margin_and_cash", defaults.start_date
     )
     prev_path, out_path = _resolve_single_io_paths(raw, defaults.output_path)
-    finra_cfg_path = _resolve_tool_cfg_path(raw, "finra_config_path", "finra_source_config.json", config_dir)
+    finra_cfg_path = _resolve_tool_cfg_path(
+        raw, "finra_config_path", "data_source_tool/finra_source_config.json", config_dir
+    )
     return FINRAMarginBlockConfig(
         enabled=enabled,
         start_date=start_str,
@@ -926,7 +945,9 @@ def parse_finra_short_volume_config(
         raw_block, "finra_daily_short_sale_volume", defaults.start_date
     )
     prev_path, out_path = _resolve_single_io_paths(raw, defaults.output_path)
-    finra_cfg_path = _resolve_tool_cfg_path(raw, "finra_config_path", "finra_source_config.json", config_dir)
+    finra_cfg_path = _resolve_tool_cfg_path(
+        raw, "finra_config_path", "data_source_tool/finra_source_config.json", config_dir
+    )
     etf_mapping_path, etf_specs = _resolve_etf_mapping(raw, config_dir)
     return FINRAShortVolumeBlockConfig(
         enabled=enabled,
@@ -952,7 +973,9 @@ def parse_ici_fund_flows_config(
     defaults = ICIFundFlowsConfig()
     raw, enabled, start_str, end_str = _require_dict_and_dates(raw_block, "ici_fund_flows", defaults.start_date)
     prev_path, out_path = _resolve_single_io_paths(raw, defaults.output_path)
-    ici_cfg_path = _resolve_tool_cfg_path(raw, "ici_config_path", "ici_source_config.json", config_dir)
+    ici_cfg_path = _resolve_tool_cfg_path(
+        raw, "ici_config_path", "data_source_tool/ici_source_config.json", config_dir
+    )
     return ICIFundFlowsBlockConfig(
         enabled=enabled,
         start_date=start_str,
@@ -1084,8 +1107,12 @@ def parse_index_vwap_config(
     prev_raw = raw.get("previous_output_paths", raw.get("previous_output_path"))
     prev_paths = _normalize_previous_paths(prev_raw)
 
-    holdings_cfg_path = _resolve_tool_cfg_path(raw, "holdings_config_path", "holdings_source_config.json", config_dir)
-    yf_cfg_path = _resolve_tool_cfg_path(raw, "yfinance_config_path", "yfinance_source_config.json", config_dir)
+    holdings_cfg_path = _resolve_tool_cfg_path(
+        raw, "holdings_config_path", "data_source_tool/holdings_source_config.json", config_dir
+    )
+    yf_cfg_path = _resolve_tool_cfg_path(
+        raw, "yfinance_config_path", "data_source_tool/yfinance_source_config.json", config_dir
+    )
     holdings_tool_cfg = load_holdings_source_config(holdings_cfg_path) if holdings_cfg_path else load_holdings_source_config(None)
     yf_tool_cfg = load_yfinance_source_config(yf_cfg_path) if yf_cfg_path else load_yfinance_source_config(None)
 
@@ -1108,8 +1135,16 @@ def parse_index_vwap_config(
     elif raw_specs is not None:
         index_mapping_path = None
     else:
-        default_mapping = Path(config_dir / "index_mapping.json") if config_dir else Path("index_mapping.json")
-        index_mapping_path = "index_mapping.json" if (default_mapping.is_file() or Path("index_mapping.json").is_file()) else None
+        default_mapping = (
+            Path(config_dir / "data_source_tool/index_mapping.json")
+            if config_dir
+            else Path("data_source_tool/index_mapping.json")
+        )
+        index_mapping_path = (
+            "data_source_tool/index_mapping.json"
+            if (default_mapping.is_file() or Path("data_source_tool/index_mapping.json").is_file())
+            else None
+        )
 
     if raw_specs is not None:
         index_specs = parse_index_specs(raw_specs)
@@ -1207,7 +1242,7 @@ def parse_cftc_cot_config(
     )
 
     cftc_src_cfg_path = _resolve_tool_cfg_path(
-        raw, "cftc_source_config_path", "cftc_source_config.json", config_dir
+        raw, "cftc_source_config_path", "data_source_tool/cftc_source_config.json", config_dir
     )
     cftc_tool_cfg = (
         load_cftc_source_config(cftc_src_cfg_path)
@@ -1246,7 +1281,7 @@ def parse_cftc_cot_config(
     elif raw_contracts is not None:
         contract_mapping_path = None
     else:
-        contract_mapping_path = "cftc_contract_mapping.json"
+        contract_mapping_path = "data_source_tool/cftc_contract_mapping.json"
 
     if raw_contracts is not None:
         contracts = parse_cftc_contracts(raw_contracts)
@@ -1414,10 +1449,11 @@ def load_news_threads_sources_metadata(
 ) -> Union[List[Crawl4AISourceConfig], Tuple[List[Crawl4AISourceConfig], List[str]]]:
     """Load source definitions, weights, search engines, and optional direct URLs from metadata JSON."""
     candidate = Path(metadata_path)
-    if not candidate.is_file() and config_dir is not None:
-        rel_candidate = Path(config_dir) / candidate
-        if rel_candidate.is_file():
-            candidate = rel_candidate
+    if not candidate.is_file() and not candidate.is_absolute():
+        if config_dir is not None and (Path(config_dir) / candidate).is_file():
+            candidate = Path(config_dir) / candidate
+        elif (Path("data_source_tool") / candidate).is_file():
+            candidate = Path("data_source_tool") / candidate
     raw = load_json_config(candidate)
 
     direct_urls = _coerce_str_list(raw.get("urls"), f"{candidate}.urls")
@@ -1840,12 +1876,12 @@ def parse_pension_rebalancing_config(
         previous_output_paths=prev_paths,
         output_paths=out_paths,
         warmup_days=int(raw.get("warmup_days", 400)),
-        fed_config_path=_resolve_opt_path("fed_config_path", "fed_source_config.json"),
+        fed_config_path=_resolve_opt_path("fed_config_path", "data_source_tool/fed_source_config.json"),
         ppd_config_path=_resolve_opt_path("ppd_config_path", DEFAULT_PPD_SOURCE_CONFIG_PATH),
         sec_pension_config_path=_resolve_opt_path(
             "sec_pension_config_path", DEFAULT_SEC_PENSION_SOURCE_CONFIG_PATH
         ),
-        yfinance_config_path=_resolve_opt_path("yfinance_config_path", "yfinance_source_config.json"),
+        yfinance_config_path=_resolve_opt_path("yfinance_config_path", "data_source_tool/yfinance_source_config.json"),
         mapping_path=_resolve_opt_path("mapping_path", DEFAULT_PENSION_MAPPING_PATH),
         benchmark_proxies=bp,
         target_weights_override=ov,

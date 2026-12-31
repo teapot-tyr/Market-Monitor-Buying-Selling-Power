@@ -9,20 +9,20 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 import numpy as np
 import pandas as pd
 
-from fed_data_source import FedDataSource, load_fed_source_config
-from math_tools import implied_revaluation, rolling_zscore, safe_ratio
-from ppd_data_source import PPDDataSource, load_ppd_source_config
-from sec_pension_data_source import SECPensionDataSource, load_sec_pension_source_config
-from updating_utils import (
+from data_source_tool.fed_data_source import FedDataSource, load_fed_source_config
+from util.math_tools import implied_revaluation, rolling_zscore, safe_ratio
+from data_source_tool.ppd_data_source import PPDDataSource, load_ppd_source_config
+from data_source_tool.sec_pension_data_source import SECPensionDataSource, load_sec_pension_source_config
+from util.updating_utils import (
     compute_fetch_window,
     effective_end_date,
     plan_output,
     save_or_load_date_csv,
 )
-from yfinance_data_source import YFinanceDataSource, load_yfinance_source_config
+from data_source_tool.yfinance_data_source import YFinanceDataSource, load_yfinance_source_config
 
 
-DEFAULT_PENSION_MAPPING_PATH = "pension_rebalancing_mapping.json"
+DEFAULT_PENSION_MAPPING_PATH = "data_source_tool/pension_rebalancing_mapping.json"
 
 ASSET_CLASSES: Tuple[str, ...] = (
     "equity_domestic",
@@ -69,10 +69,10 @@ class PensionRebalancingConfig:
         }
     )
     warmup_days: int = 400
-    fed_config_path: Optional[str] = "fed_source_config.json"
-    ppd_config_path: Optional[str] = "ppd_source_config.json"
-    sec_pension_config_path: Optional[str] = "sec_pension_source_config.json"
-    yfinance_config_path: Optional[str] = "yfinance_source_config.json"
+    fed_config_path: Optional[str] = "data_source_tool/fed_source_config.json"
+    ppd_config_path: Optional[str] = "data_source_tool/ppd_source_config.json"
+    sec_pension_config_path: Optional[str] = "data_source_tool/sec_pension_source_config.json"
+    yfinance_config_path: Optional[str] = "data_source_tool/yfinance_source_config.json"
     mapping_path: Optional[str] = DEFAULT_PENSION_MAPPING_PATH
     benchmark_proxies: Optional[Dict[str, Optional[str]]] = None
     target_weights_override: Optional[Dict[str, Optional[Dict[str, float]]]] = None
@@ -91,6 +91,10 @@ class PensionRebalancingConfig:
 def load_pension_mapping(mapping_path: Union[str, Path]) -> Dict[str, Any]:
     """Load externalized pension rebalancing mapping JSON."""
     p = Path(mapping_path)
+    if not p.is_file() and not p.is_absolute():
+        alt = Path("data_source_tool") / p
+        if alt.is_file():
+            p = alt
     if not p.is_file():
         raise FileNotFoundError(f"Pension rebalancing mapping not found: {p}")
     with p.open("r", encoding="utf-8") as fh:

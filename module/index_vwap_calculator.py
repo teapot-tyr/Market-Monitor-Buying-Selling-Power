@@ -10,7 +10,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 import numpy as np
 import pandas as pd
 
-from holdings_data_source import (
+from data_source_tool.holdings_data_source import (
     DEFAULT_USER_AGENT,
     HoldingsDataSource,
     IndexSpec,
@@ -19,12 +19,12 @@ from holdings_data_source import (
     normalize_yf_ticker,
     parse_index_specs,
 )
-from updating_utils import (
+from util.updating_utils import (
     filter_long_df_by_date_col,
     inspect_previous_output,
     resolve_update_window,
 )
-from yfinance_data_source import (
+from data_source_tool.yfinance_data_source import (
     YFinanceDataSource,
     extract_trading_dates,
     load_yfinance_source_config,
@@ -47,10 +47,10 @@ class VWAPConfig:
     """Configuration for index, ETF, and top-N constituent VWAP calculations."""
 
     index_specs: Tuple[IndexSpec, ...] = ()
-    index_mapping_path: Optional[str] = "index_mapping.json"
+    index_mapping_path: Optional[str] = "data_source_tool/index_mapping.json"
     holdings_urls: Dict[str, str] = field(default_factory=dict)
-    holdings_config_path: Optional[str] = "holdings_source_config.json"
-    yfinance_config_path: Optional[str] = "yfinance_source_config.json"
+    holdings_config_path: Optional[str] = "data_source_tool/holdings_source_config.json"
+    yfinance_config_path: Optional[str] = "data_source_tool/yfinance_source_config.json"
     output_filenames: Dict[str, str] = field(
         default_factory=lambda: dict(DEFAULT_VWAP_OUTPUT_FILENAMES)
     )
