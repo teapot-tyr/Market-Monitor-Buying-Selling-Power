@@ -2,14 +2,19 @@ name: Daily Market Pipeline
 
 on:
   schedule:
-    # GitHub Actions schedules run in UTC; trigger at both 00:30 and 01:30 UTC
-    # and gate on 8 PM America/New_York so DST transitions stay aligned.
-    - cron: "30 0 * * *"
-    - cron: "30 1 * * *"
+    # GitHub Actions schedules run in UTC and can be delayed by hours.
+    # Primary dispatch runs at 8:30 PM ET via Antigravity trigger; these :47 crons
+    # serve as a DST-aligned fallback (00:47 UTC = 8:47 PM EDT, 01:47 UTC = 8:47 PM EST).
+    - cron: "47 0 * * *"
+    - cron: "47 1 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: daily-market-pipeline
+  cancel-in-progress: false
 
 jobs:
   run-pipeline:
@@ -17,16 +22,71 @@ jobs:
     timeout-minutes: 45
 
     steps:
-      - name: Check Eastern Time window (8:00-8:59 PM ET)
+      - name: Check schedule slot and recent run (fallback guard)
         id: check_time
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ]; then
-            et_hour="$(TZ=America/New_York date +%H)"
-            echo "Current America/New_York hour: ${et_hour}"
-            if [ "${et_hour}" != "20" ]; then
-              echo "should_run=false" >> "${GITHUB_OUTPUT}"
-              exit 0
-            fi
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "Manual/API dispatch; running."
+            echo "should_run=true" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+
+          et_offset="$(TZ=America/New_York date +%z)"
+          sched="${{ github.event.schedule }}"
+          echo "Schedule='${sched}', America/New_York offset='${et_offset}'"
+
+          if [ "${sched}" = "47 0 * * *" ] && [ "${et_offset}" != "-0400" ]; then
+            echo "Skipping EDT fallback cron while offset is ${et_offset}."
+            echo "should_run=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          if [ "${sched}" = "47 1 * * *" ] && [ "${et_offset}" != "-0500" ]; then
+            echo "Skipping EST fallback cron while offset is ${et_offset}."
+            echo "should_run=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+
+          # Avoid duplicate run if the 8:30 PM ET trigger (or a manual run) already pushed
+          # pipeline outputs within the last 12 hours.
+          already_ran=$(python3 - <<'PY'
+          import datetime as dt, json, os, urllib.request
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          token = os.environ.get("GH_TOKEN", "")
+          url = f"https://api.github.com/repos/{repo}/commits?sha=data&per_page=15"
+          headers = {"Accept": "application/vnd.github+json", "User-Agent": "gh-actions"}
+          if token:
+              headers["Authorization"] = f"Bearer {token}"
+
+          try:
+              req = urllib.request.Request(url, headers=headers)
+              with urllib.request.urlopen(req, timeout=15) as r:
+                  commits = json.loads(r.read().decode())
+              now = dt.datetime.now(dt.timezone.utc)
+              for c in commits:
+                  msg = c.get("commit", {}).get("message", "")
+                  if msg.startswith("Update pipeline outputs"):
+                      ts = dt.datetime.fromisoformat(
+                          c["commit"]["committer"]["date"].replace("Z", "+00:00")
+                      )
+                      age_h = (now - ts).total_seconds() / 3600.0
+                      if age_h < 12.0:
+                          print(f"yes ({age_h:.1f}h ago: {msg.splitlines()[0]})")
+                      else:
+                          print(f"no (latest {age_h:.1f}h ago: {msg.splitlines()[0]})")
+                      break
+              else:
+                  print("no (no prior pipeline commit found)")
+          except Exception as e:
+              print(f"no (check failed: {e})")
+          PY
+          )
+          echo "Recent pipeline run check: ${already_ran}"
+          if [[ "${already_ran}" == yes* ]]; then
+            echo "should_run=false" >> "${GITHUB_OUTPUT}"
+            exit 0
           fi
           echo "should_run=true" >> "${GITHUB_OUTPUT}"
 
